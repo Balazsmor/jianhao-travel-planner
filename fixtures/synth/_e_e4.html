@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="zh-CN" data-skeleton-version="1.21.0">
-<!-- skeleton-version: 1.21.0 -->
+<html lang="zh-CN" data-skeleton-version="1.22.0">
+<!-- skeleton-version: 1.22.0 -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -228,6 +228,30 @@ b,strong{color:var(--ink)}
 .mlead{font-size:.82rem;color:var(--ink3);line-height:1.7;margin:.2em 0 .5em}
 .brief-m{display:none}
 @media(max-width:900px){.day_brief_tb{display:none}.brief-m{display:table;width:100%;border-collapse:collapse;margin-top:4px}.brief-m td{vertical-align:top;padding:8px 0;border-bottom:1px solid var(--line)}.brief-m tr.mgrp td{border-bottom:none;padding:16px 0 2px;font-size:.82rem;font-weight:700;color:var(--accent);letter-spacing:.08em}.brief-m td.mt{width:96px;min-width:96px;white-space:nowrap;font-size:.75rem;color:var(--ink2);line-height:1.5;padding-right:8px}.brief-m td.mt.hard{font-weight:700;color:var(--ink)}.brief-m td.ma{line-height:1.6;padding-left:2px}.brief-m td.ma b{font-size:.9rem}.brief-m .mhow{font-size:.8rem;color:var(--ink2);margin-top:2px;line-height:1.7}.brief-m .medge{font-size:.76rem;color:#6B5A22;margin-top:2px;line-height:1.6}}
+
+/* ---------- v1.22 手机端修补（iPhone 实测反馈，2026-11-27）----------
+   ① .pp 照片行图注原先无样式、按正文字号显示 → 与 .photos 图注统一为小号灰字；
+   ② iOS 横屏不自动放大字号；顶部菜单内滚动不带动正文；
+   ③ 无 JS 环境（如 iOS 文件预览）隐藏依赖脚本的顶部导航与工具条，侧栏目录照常可用；
+   ④ 可选 .toolbar--desk：工具条只在桌面显示（德语骨架启用，手机上不再遮挡正文）；
+   ⑤ 可选堆叠表 .tb.stack（生成器给 ≥3 列长表加类与 data-label，德语版启用）：≤600px 每行一张卡片，
+      表头文字作小标签——德语长复合词与数字不再被逐字母折断。zh 成品不加这两个类，版式不变。 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.pp figcaption{font-size:.68rem;color:var(--ink3);margin-top:5px;line-height:1.5}
+.mtopnav-menu{overscroll-behavior:contain}
+html:not(.js) .mtopnav,html:not(.js) .toolbar{display:none!important}
+html:not(.js) body{padding-top:0}
+@media (max-width:900px){.toolbar--desk{display:none}}
+@media (max-width:600px){
+  .tb.stack,.tb.stack tbody,.tb.stack tr,.tb.stack td{display:block;width:auto}
+  .tb.stack{border:0;border-radius:0;background:none;overflow:visible}
+  .tb.stack colgroup,.tb.stack thead,.tb.stack tr.thr{display:none}
+  .tb.stack tr{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 10px}
+  .tb.stack td{border:0;padding:2px 0;word-break:normal;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+  .tb.stack td[data-label]::before{content:attr(data-label);display:block;margin-top:6px;font-size:.6rem;font-weight:700;letter-spacing:.08em;color:var(--ink3)}
+  .tb.stack td:first-child{font-size:.88rem;color:var(--ink)}
+  .tb.stack td:first-child::before{content:none}
+}
 </style>
 <!-- image-options: map=on photo=on -->
 </head>
@@ -568,18 +592,25 @@ b,strong{color:var(--ink)}
       daysBtn = document.getElementById("mtnDaysBtn"),
       tocBtn = document.getElementById("mtnTocBtn");
 
-  /* 章节标题表：main section → 标题文本（当天数/板块变化时零维护） */
+  /* 章节标题表：main section → 标题文本（当天数/板块变化时零维护）
+     v1.22：优先取侧栏导航文字（短，且不再把 eyebrow 与 h3 无空格粘连）；
+     无标题的空区块（如未启用的 #intel）不进表——顶栏不再显示内部 id。 */
+  function escH(t){ return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  var navText = {};
+  Array.prototype.forEach.call(document.querySelectorAll(".side nav a[href^='#']"), function(a){
+    navText[a.getAttribute("href").slice(1)] = a.textContent.replace(/\s+/g, " ").trim();
+  });
   var secTitle = {};
   Array.prototype.forEach.call(document.querySelectorAll("main section[id]"), function(s){
-    var h = s.querySelector("h1,h2,.day-head h3,.day-head");
-    var t = (h ? h.textContent : "").replace(/\s+/g, " ").trim();
-    secTitle[s.id] = t || s.id;
+    var h = s.querySelector("h1,h2,h3");
+    var t = navText[s.id] || (h ? h.textContent : "").replace(/\s+/g, " ").trim();
+    if (t) secTitle[s.id] = t;
   });
 
   /* 按天菜单：section id 以 day 开头（自动天数，多天不挤一排——下拉列表） */
   var dh = ['<div class="mtn-label">按天跳转</div>'];
   Array.prototype.forEach.call(document.querySelectorAll('main section[id^="day"]'), function(s){
-    dh.push('<a href="#' + s.id + '">' + secTitle[s.id] + "</a>");
+    if (secTitle[s.id]) dh.push('<a href="#' + s.id + '">' + escH(secTitle[s.id]) + "</a>");
   });
   if (dh.length > 1) daysMenu.innerHTML = dh.join("");
   else daysBtn.style.display = "none";
@@ -587,7 +618,7 @@ b,strong{color:var(--ink)}
   /* 目录菜单：本册实际存在的板块 = 左侧栏 nav 链接（单一直接来源，不另维护清单） */
   var toc = ['<div class="mtn-label">目录</div>'];
   Array.prototype.forEach.call(document.querySelectorAll(".side nav a"), function(a){
-    toc.push('<a href="' + a.getAttribute("href") + '">' + a.textContent.trim() + "</a>");
+    toc.push('<a href="' + a.getAttribute("href") + '">' + escH(a.textContent.trim()) + "</a>");
   });
   tocMenu.innerHTML = toc.join("");
 
@@ -611,9 +642,13 @@ b,strong{color:var(--ink)}
       if (ev.target.closest && ev.target.closest("a")) closeMenus();
     });
   });
-  document.addEventListener("click", function(ev){
-    if (!nav.contains(ev.target) && !(ev.target.closest && ev.target.closest(".mtopnav-menu"))) closeMenus();
-  });
+  /* v1.22：iOS Safari 点正文空白处不向 document 派发 click → 另听 touchstart，点菜单外即收起 */
+  function outsideClose(ev){
+    var t = ev.target;
+    if (!nav.contains(t) && !(t.closest && t.closest(".mtopnav-menu"))) closeMenus();
+  }
+  document.addEventListener("click", outsideClose);
+  document.addEventListener("touchstart", outsideClose, { passive: true });
 
   /* 当前章节：视口顶部（导航下沿）所在 section → 标题 + 两菜单高亮 */
   function curId(){
@@ -621,14 +656,14 @@ b,strong{color:var(--ink)}
     var y = window.scrollY + h + 40, cur = null;
     Array.prototype.forEach.call(document.querySelectorAll("main section[id]"), function(s){
       /* 文档坐标=视口坐标+scrollY（offsetTop 受 offsetParent/transform 体系干扰，实测滞后一个 section） */
+      if (!secTitle[s.id]) return;  /* 空区块不参与（v1.22） */
       if (s.getBoundingClientRect().top + window.scrollY <= y) cur = s.id;
     });
     return cur;
   }
   function updateNow(){
     var id = curId();
-    if (!id) return;
-    nowEl.textContent = secTitle[id] || "";
+    nowEl.textContent = id ? (secTitle[id] || "") : "";  /* 首个区块之上清空，不留旧标题（v1.22） */
     [daysMenu, tocMenu].forEach(function(m){
       Array.prototype.forEach.call(m.querySelectorAll("a"), function(a){
         a.classList.toggle("on", a.getAttribute("href") === "#" + id);

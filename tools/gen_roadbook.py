@@ -526,6 +526,44 @@ def r_eat(data):
     return "\n".join(parts)
 
 
+_TB_RE = re.compile(r'<table class="tb">(.*?)</table>', re.S)
+
+
+def _stack_tables(h):
+    """v1.22 德语版手机表格：≥3 列且含长单元格的 .tb 表加 stack 类，每个 td 带表头文字 data-label，
+    无 thead 的表头行标 thr——骨架 CSS（v1.22 ⑤）在 ≤600px 把每行排成卡片，长复合词与数字不再被逐字母折断。
+    桌面显示不变；day_brief（class="tb day_brief_tb"）有自己的手机形态，不匹配；纯短值表（如预算分类）保持表格。"""
+    import html as _html
+
+    def text(frag):
+        return _html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", frag))).strip()
+
+    def fix(m):
+        inner = m.group(1)
+        labels = [text(x) for x in re.findall(r"<th(?:\s[^>]*)?>(.*?)</th>", inner, re.S)]
+        cells = [text(x) for x in re.findall(r"<td(?:\s[^>]*)?>(.*?)</td>", inner, re.S)]
+        if len(labels) < 3 or not cells or max(len(c) for c in cells) <= 24:
+            return m.group(0)
+
+        def fix_row(rm):
+            row = rm.group(0)
+            if re.search(r"<th[\s>]", row):
+                return re.sub(r"^<tr>", '<tr class="thr">', row)
+            n = [0]
+
+            def fix_td(tm):
+                i = n[0]
+                n[0] += 1
+                attrs = tm.group(1) or ""
+                if "colspan" in attrs or i >= len(labels) or not labels[i]:
+                    return tm.group(0)
+                return '<td%s data-label="%s">' % (attrs, _html.escape(labels[i], quote=True))
+            return re.sub(r"<td(\s[^>]*)?>", fix_td, row)
+        inner = re.sub(r"<tr(?:\s[^>]*)?>.*?</tr>", fix_row, inner, flags=re.S)
+        return '<table class="tb stack">' + inner + "</table>"
+    return _TB_RE.sub(fix, h)
+
+
 def _overflow_table(tb):
     """overflow-x 包裹表格（thead/tbody 结构，colgroup/thead/tbody 2 空格、tr 4 空格）
     ticket/stay 同族版式共用"""
@@ -995,6 +1033,9 @@ def main():
         h = re.sub(r'<aside class="side">.*?</aside>', lambda m: B["aside"], h, count=1, flags=re.S)
     if B.get("base_title"):
         h = re.sub(r'<title>.*?</title>', lambda m: B["base_title"], h, count=1, flags=re.S)
+    # v1.22 德语版：长表在手机上堆叠成卡片（只加类与 data-label，不碰 style 块）
+    if LANG == "de":
+        h = _stack_tables(h)
     # 内容只替换 section 正文。.pp 已收进骨架 CSS，这里不再追加 style，也不改那一块。
     got_css = css_of(h)
     got_fp = fingerprint_text(got_css)

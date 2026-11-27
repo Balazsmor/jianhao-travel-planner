@@ -2,6 +2,13 @@
 
 本文件记录公用版（jianhao-travel-planner）的对外发布变更。更细的「每条规矩背后的翻车实录」见 `SKILL.md` 头部的版本演进区。
 
+## v1.22（开发版，2026-11-27）· iPhone-Darstellung
+
+- **骨架 1.22.0：手机端修补（iPhone 实测反馈）**——① `.pp` 照片行图注原先无样式、按正文字号显示，改为与 `.photos` 相同的小号灰字；② 顶栏「当前章节」取侧栏导航文字：不再显示内部 id（空的 `#intel`）、不再把 eyebrow 与 h3 无空格粘连、回到首个区块之上时清空；③ iOS Safari 点正文空白处不向 document 派发 click，另听 touchstart 收起菜单；④ 无 JS 环境（如 iOS 文件预览）隐藏依赖脚本的顶栏与工具条，侧栏目录照常可用；⑤ iOS 横屏不自动放大字号。
+  *Deutsch:* Skelett 1.22.0 behebt Darstellungsfehler auf dem iPhone (Bildunterschriften, Kopfzeile, Menü schließen, Ansicht ohne JavaScript).
+- **德语版手机表格堆叠**：≥3 列且含长单元格的表，生成器加 `stack` 类与 `data-label`，≤600px 每行排成卡片、表头作小标签——德语长复合词与数字（如「3.500 KGS」）不再被逐字母折断；德语骨架工具条加 `toolbar--desk`，手机上不再遮挡正文。中文成品不加这两个类，版式不变。
+  *Deutsch:* Lange Tabellen werden auf dem Handy zu Karten; die Werkzeugleiste (A−/A+/Drucken) erscheint nur noch auf dem Desktop.
+
 ## v1.21（开发版，2026-11-27）· Deutsche Sprachvariante
 
 - **德语版 / Deutsch**：`meta.lang = "de"` 切换整条工具链——德语骨架 `assets/roadbook_skeleton_de.html`（CSS 与中文骨架逐字同一份）、生成器界面文字、数据闸与成品闸判定词、导览图与配图署名全部德语化；德语数据值（`pro Person`/`Hauptwahl`/`Frühstück`…）在读入时映射到内部枚举，磁盘文件保持德语。中文路径取值与 v1.20 原文逐字相同。说明见 `README.de.md`，示例册 `trips/kirgistan-2027/`。

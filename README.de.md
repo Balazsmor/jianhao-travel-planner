@@ -18,6 +18,7 @@ Ursprünglich war alles auf Chinesisch verdrahtet. Seit v1.21 gibt es eine **deu
 | Abnahme-Check | deutsche Prüfwörter (z. B. Schlechtwetter, Versteckte Kosten, Upgrade-Erlebnis, Foto-Spickzettel) und eine deutsche Ergebniszeile |
 | Karten | OpenStreetMap-Kacheln für Ziele außerhalb Chinas: `"map_spec": {"tiles": "osm", ...}` |
 | Fotos | Bildunterschrift „Foto: … / Wikimedia Commons · Lizenz“, Bildnachweis mit `--lang de` |
+| Handy | lange Tabellen werden unter 600 px zu Karten (keine Umbrüche mitten im Wort), Werkzeugleiste nur am Desktop |
 
 Die Konsolenausgaben der Prüfwerkzeuge sind weiterhin überwiegend chinesisch; die Abnahme endet aber mit einer deutschen Zeile `Ergebnis (deutsches Roadbook): … FAIL 0 …`.
 

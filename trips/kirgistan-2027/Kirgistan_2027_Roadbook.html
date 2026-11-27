@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="de" data-skeleton-version="1.21.0">
-<!-- skeleton-version: 1.21.0 -->
+<html lang="de" data-skeleton-version="1.22.0">
+<!-- skeleton-version: 1.22.0 -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -228,6 +228,30 @@ b,strong{color:var(--ink)}
 .mlead{font-size:.82rem;color:var(--ink3);line-height:1.7;margin:.2em 0 .5em}
 .brief-m{display:none}
 @media(max-width:900px){.day_brief_tb{display:none}.brief-m{display:table;width:100%;border-collapse:collapse;margin-top:4px}.brief-m td{vertical-align:top;padding:8px 0;border-bottom:1px solid var(--line)}.brief-m tr.mgrp td{border-bottom:none;padding:16px 0 2px;font-size:.82rem;font-weight:700;color:var(--accent);letter-spacing:.08em}.brief-m td.mt{width:96px;min-width:96px;white-space:nowrap;font-size:.75rem;color:var(--ink2);line-height:1.5;padding-right:8px}.brief-m td.mt.hard{font-weight:700;color:var(--ink)}.brief-m td.ma{line-height:1.6;padding-left:2px}.brief-m td.ma b{font-size:.9rem}.brief-m .mhow{font-size:.8rem;color:var(--ink2);margin-top:2px;line-height:1.7}.brief-m .medge{font-size:.76rem;color:#6B5A22;margin-top:2px;line-height:1.6}}
+
+/* ---------- v1.22 手机端修补（iPhone 实测反馈，2026-11-27）----------
+   ① .pp 照片行图注原先无样式、按正文字号显示 → 与 .photos 图注统一为小号灰字；
+   ② iOS 横屏不自动放大字号；顶部菜单内滚动不带动正文；
+   ③ 无 JS 环境（如 iOS 文件预览）隐藏依赖脚本的顶部导航与工具条，侧栏目录照常可用；
+   ④ 可选 .toolbar--desk：工具条只在桌面显示（德语骨架启用，手机上不再遮挡正文）；
+   ⑤ 可选堆叠表 .tb.stack（生成器给 ≥3 列长表加类与 data-label，德语版启用）：≤600px 每行一张卡片，
+      表头文字作小标签——德语长复合词与数字不再被逐字母折断。zh 成品不加这两个类，版式不变。 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.pp figcaption{font-size:.68rem;color:var(--ink3);margin-top:5px;line-height:1.5}
+.mtopnav-menu{overscroll-behavior:contain}
+html:not(.js) .mtopnav,html:not(.js) .toolbar{display:none!important}
+html:not(.js) body{padding-top:0}
+@media (max-width:900px){.toolbar--desk{display:none}}
+@media (max-width:600px){
+  .tb.stack,.tb.stack tbody,.tb.stack tr,.tb.stack td{display:block;width:auto}
+  .tb.stack{border:0;border-radius:0;background:none;overflow:visible}
+  .tb.stack colgroup,.tb.stack thead,.tb.stack tr.thr{display:none}
+  .tb.stack tr{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 10px}
+  .tb.stack td{border:0;padding:2px 0;word-break:normal;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+  .tb.stack td[data-label]::before{content:attr(data-label);display:block;margin-top:6px;font-size:.6rem;font-weight:700;letter-spacing:.08em;color:var(--ink3)}
+  .tb.stack td:first-child{font-size:.88rem;color:var(--ink)}
+  .tb.stack td:first-child::before{content:none}
+}
 </style>
 <!-- image-options: map=on photo=on -->
 </head>
@@ -240,7 +264,7 @@ b,strong{color:var(--ink)}
 </div>
 <div class="mtopnav-menu" id="mtnDaysMenu" aria-label="Nach Tagen springen"></div>
 <div class="mtopnav-menu" id="mtnTocMenu" aria-label="Inhaltsverzeichnis"></div>
-<div class="toolbar" role="group" aria-label="Lesewerkzeuge">
+<div class="toolbar toolbar--desk" role="group" aria-label="Lesewerkzeuge">
   <button class="tbtn" id="fontDec" aria-label="Schrift kleiner">A−</button>
   <button class="tbtn" id="fontInc" aria-label="Schrift größer">A＋</button>
   <button class="tbtn" id="printBtn" aria-label="Roadbook drucken">🖨 Drucken</button>
@@ -340,20 +364,20 @@ b,strong{color:var(--ink)}
 <div class="eyebrow">Wege</div>
 <h2>Wege · Flug, Etappen, vor Ort</h2>
 <p class="lead">Alle Strecken auf einen Blick. Flugzeiten und -preise laut Kiwi.com (Abfrage 27.11.2026, 3 Personen); die übrigen Preise stammen aus Version 4 und stehen mit Quelle im Budget.</p>
-<div style="overflow-x:auto"><table class="tb">
+<div style="overflow-x:auto"><table class="tb stack">
   <colgroup><col style="width:20%"><col style="width:52%"><col style="width:28%"></colgroup>
-  <thead><tr><th>Abschnitt</th><th>Wie · Kosten · Wahl</th><th>Falls es klemmt</th></tr></thead>
+  <thead><tr class="thr"><th>Abschnitt</th><th>Wie · Kosten · Wahl</th><th>Falls es klemmt</th></tr></thead>
   <tbody>
-    <tr><td>Hinflug Mi 24.03.</td><td><b>Empfehlung AJet</b>: VF534 Stuttgart 16:55 → Ankara 22:05, VF573 Ankara 23:55 → Bischkek 07:50 am Do – ein Ticket, Ankunft bei Tageslicht. 557 € p. P. nur Handgepäck, 734 € p. P. mit 1 Koffer (Hin und Rück).</td><td>Pegasus PC970/PC702 über Istanbul-Sabiha, Ankunft 04:25 – dann die Vornacht im Meeting Place dazubuchen.</td></tr>
-    <tr><td>Rückflug Sa 03.04.</td><td><b>AJet</b> VF280 Bischkek 04:15 → Istanbul-Sabiha 07:30, VF45 10:20 → Stuttgart 12:30 (deutsche Sommerzeit).</td><td>Mehr Schlaf: Turkish Airlines TK345 10:05 → TK1705 Stuttgart 18:05 (zusammen mit dem AJet-Hinflug ca. 778 € p. P., nur Handgepäck).</td></tr>
-    <tr><td>Flughafen → Zentrum</td><td>Marschrutka 380, ca. alle 15 Min. von 6:30 bis 20 Uhr, 40–60 KGS bar; nachts Yandex Go 500–700 KGS pro Auto.</td><td>Schlepper an der Tür verlangen 1.500–3.000 KGS – ignorieren.</td></tr>
-    <tr><td>Bischkek → Ala-Archa</td><td>Bus Nr. 1 bis zum Kontrollpunkt (50 KGS bar, 40 KGS mit Karte), dann kostenloser E-Shuttle zur Alpinbasis.</td><td>Yandex Go bis zum Kontrollpunkt, ca. 1.000 KGS pro Auto.</td></tr>
-    <tr><td>Bischkek → Karakol (Tag 3)</td><td>Privatfahrer von daytrip.com mit Stopps Burana (1 Std.) und Konorchek (3 Std.), 403 km, ab 65 USD p. P.</td><td>Marschrutka ab dem neuen Busbahnhof – dann ohne die beiden Stopps.</td></tr>
-    <tr><td>Karakol vor Ort</td><td>Marschrutka 101 (Tiermarkt), 372 (Jeti-Oguz) und 331 (Jyrgalan) ab Ak-Tilek-Basar, 350 nach Ak-Suu; in der Stadt Yandex Go.</td><td>Taxi über das Hostel Nice bestellen.</td></tr>
-    <tr><td>Karakol → Südufer (Tag 7)</td><td>Marschrutka 315 ab Derbischew-Straße 220, etwa stündlich bis ca. 16:30, bis Barskoon ca. 300 KGS; ab Barskoon Dorftaxi, Ziel 3.000–4.500 KGS pro Auto.</td><td>Nach 15 Uhr noch in Karakol: ganzes Taxi, Schätzung 7.000–9.000 KGS pro Auto.</td></tr>
-    <tr><td>Bokonbaevo → Bischkek (Tag 8)</td><td>Marschrutka oder Sammeltaxi nach Balykchy, dort Marschrutka nach Bischkek (300 KGS, 3–4,5 Std.), Ankunft am neuen Busbahnhof.</td><td>Im Sammeltaxi alle drei Plätze kaufen – dann fährt es sofort los.</td></tr>
-    <tr><td>Bischkek ↔ Chunkurchak (Tag 9)</td><td>Yandex Go oder inDrive, Schätzung 12–18 USD pro Richtung und Auto; in die Schlucht fährt keine Marschrutka.</td><td>Rückfahrt gleich mit dem Fahrer vereinbaren.</td></tr>
-    <tr><td>Hostel → Flughafen (Nacht 2./3.04.)</td><td>Yandex Go, nachts 500–700 KGS pro Auto, ca. 35 Min.; gegen 01:30 losfahren.</td><td>Taxi am Abend über das Hostel vorbestellen.</td></tr>
+    <tr><td data-label="Abschnitt">Hinflug Mi 24.03.</td><td data-label="Wie · Kosten · Wahl"><b>Empfehlung AJet</b>: VF534 Stuttgart 16:55 → Ankara 22:05, VF573 Ankara 23:55 → Bischkek 07:50 am Do – ein Ticket, Ankunft bei Tageslicht. 557 € p. P. nur Handgepäck, 734 € p. P. mit 1 Koffer (Hin und Rück).</td><td data-label="Falls es klemmt">Pegasus PC970/PC702 über Istanbul-Sabiha, Ankunft 04:25 – dann die Vornacht im Meeting Place dazubuchen.</td></tr>
+    <tr><td data-label="Abschnitt">Rückflug Sa 03.04.</td><td data-label="Wie · Kosten · Wahl"><b>AJet</b> VF280 Bischkek 04:15 → Istanbul-Sabiha 07:30, VF45 10:20 → Stuttgart 12:30 (deutsche Sommerzeit).</td><td data-label="Falls es klemmt">Mehr Schlaf: Turkish Airlines TK345 10:05 → TK1705 Stuttgart 18:05 (zusammen mit dem AJet-Hinflug ca. 778 € p. P., nur Handgepäck).</td></tr>
+    <tr><td data-label="Abschnitt">Flughafen → Zentrum</td><td data-label="Wie · Kosten · Wahl">Marschrutka 380, ca. alle 15 Min. von 6:30 bis 20 Uhr, 40–60 KGS bar; nachts Yandex Go 500–700 KGS pro Auto.</td><td data-label="Falls es klemmt">Schlepper an der Tür verlangen 1.500–3.000 KGS – ignorieren.</td></tr>
+    <tr><td data-label="Abschnitt">Bischkek → Ala-Archa</td><td data-label="Wie · Kosten · Wahl">Bus Nr. 1 bis zum Kontrollpunkt (50 KGS bar, 40 KGS mit Karte), dann kostenloser E-Shuttle zur Alpinbasis.</td><td data-label="Falls es klemmt">Yandex Go bis zum Kontrollpunkt, ca. 1.000 KGS pro Auto.</td></tr>
+    <tr><td data-label="Abschnitt">Bischkek → Karakol (Tag 3)</td><td data-label="Wie · Kosten · Wahl">Privatfahrer von daytrip.com mit Stopps Burana (1 Std.) und Konorchek (3 Std.), 403 km, ab 65 USD p. P.</td><td data-label="Falls es klemmt">Marschrutka ab dem neuen Busbahnhof – dann ohne die beiden Stopps.</td></tr>
+    <tr><td data-label="Abschnitt">Karakol vor Ort</td><td data-label="Wie · Kosten · Wahl">Marschrutka 101 (Tiermarkt), 372 (Jeti-Oguz) und 331 (Jyrgalan) ab Ak-Tilek-Basar, 350 nach Ak-Suu; in der Stadt Yandex Go.</td><td data-label="Falls es klemmt">Taxi über das Hostel Nice bestellen.</td></tr>
+    <tr><td data-label="Abschnitt">Karakol → Südufer (Tag 7)</td><td data-label="Wie · Kosten · Wahl">Marschrutka 315 ab Derbischew-Straße 220, etwa stündlich bis ca. 16:30, bis Barskoon ca. 300 KGS; ab Barskoon Dorftaxi, Ziel 3.000–4.500 KGS pro Auto.</td><td data-label="Falls es klemmt">Nach 15 Uhr noch in Karakol: ganzes Taxi, Schätzung 7.000–9.000 KGS pro Auto.</td></tr>
+    <tr><td data-label="Abschnitt">Bokonbaevo → Bischkek (Tag 8)</td><td data-label="Wie · Kosten · Wahl">Marschrutka oder Sammeltaxi nach Balykchy, dort Marschrutka nach Bischkek (300 KGS, 3–4,5 Std.), Ankunft am neuen Busbahnhof.</td><td data-label="Falls es klemmt">Im Sammeltaxi alle drei Plätze kaufen – dann fährt es sofort los.</td></tr>
+    <tr><td data-label="Abschnitt">Bischkek ↔ Chunkurchak (Tag 9)</td><td data-label="Wie · Kosten · Wahl">Yandex Go oder inDrive, Schätzung 12–18 USD pro Richtung und Auto; in die Schlucht fährt keine Marschrutka.</td><td data-label="Falls es klemmt">Rückfahrt gleich mit dem Fahrer vereinbaren.</td></tr>
+    <tr><td data-label="Abschnitt">Hostel → Flughafen (Nacht 2./3.04.)</td><td data-label="Wie · Kosten · Wahl">Yandex Go, nachts 500–700 KGS pro Auto, ca. 35 Min.; gegen 01:30 losfahren.</td><td data-label="Falls es klemmt">Taxi am Abend über das Hostel vorbestellen.</td></tr>
   </tbody>
 </table></div>
 <p style='font-size:.86rem;color:var(--ink2)'><b>Zeitverschiebung:</b> Kirgistan liegt auf UTC+6 ohne Sommerzeit – bis Sa 27.03. seid ihr 5 Stunden vor Deutschland, ab So 28.03. (Sommerzeit in Deutschland) 4 Stunden.</p>
@@ -561,30 +585,30 @@ b,strong{color:var(--ink)}
 <div class="eyebrow">Eintritt & Tickets</div>
 <h2>Eintritt & Tickets</h2>
 <p class="lead">Preise in der Währung, in der ihr vor Ort zahlt; Quelle und Datum stehen im Budget. „Pflicht“ heißt: vorab reservieren.</p>
-<div style="overflow-x:auto"><table class="tb">
+<div style="overflow-x:auto"><table class="tb stack">
   <colgroup><col style="width:28%"><col style="width:16%"><col style="width:34%"><col style="width:22%"></colgroup>
-  <thead><tr><th>Was</th><th>Preis</th><th>Hinweis</th><th>Reservieren · wann</th></tr></thead>
+  <thead><tr class="thr"><th>Was</th><th>Preis</th><th>Hinweis</th><th>Reservieren · wann</th></tr></thead>
   <tbody>
-    <tr><td>Nationalpark Ala-Archa</td><td>250 KGS p. P.</td><td>Eintritt per QR-Code oder Karte (Bargeld unsicher); E-Shuttle zur Alpinbasis kostenlos</td><td>nicht nötig · Tag 2</td></tr>
-    <tr><td>Burana-Turm mit Balbal-Feld und Museum</td><td>220 KGS p. P.</td><td>nur bar, kleine Scheine; geöffnet ca. 9–17 Uhr (Blogberichte)</td><td>nicht nötig · Tag 3, ca. 9–17 Uhr</td></tr>
-    <tr><td>Folkloreshow im Dastorkon (Karakol)</td><td>700 KGS pro Gruppe</td><td>30 Min. Musik und Gesang beim Abendessen; pro Gruppe</td><td>1 Tag vorher · Tag 3, 19:30</td></tr>
-    <tr><td>Stadtrundgang mit Destination Karakol</td><td>500 KGS p. P.</td><td>1,5–2 Std.: Dunganen-Moschee, Holzkirche, Märkte</td><td>Februar · Tag 4, 09:30</td></tr>
-    <tr><td>Dunganen-Familienessen in Yrdyk</td><td>6.400 KGS pro Gruppe</td><td>ab 1.600 KGS p. P., mind. 4 Pers. – zu dritt zahlt ihr den Preis für 4; Transport 1.000 KGS pro Gruppe extra</td><td>mind. 1 Tag vorher · Tag 4, 18:00</td></tr>
-    <tr><td>Schneeschuh-Guide Jyrgalan</td><td>25–40 € pro Tag (Richtwert)</td><td>Destination Jyrgalan oder Kyrgyz Horizons; Schneeschuhe vor Ort leihen</td><td>Februar · Tag 5</td></tr>
-    <tr><td>Nationalpark Ak-Suu (Altyn-Arashan)</td><td>220 KGS p. P.</td><td>bar am Eingang</td><td>nicht nötig · Tag 6</td></tr>
-    <tr><td>Bergguide Altyn-Arashan (2 Tage)</td><td>25–40 € pro Tag (Richtwert)</td><td>über Destination Karakol; fragen, ob Übernachtung und Essen des Guides extra sind</td><td>Februar · Tag 6–7</td></tr>
-    <tr><td>Barskoon-Wasserfälle (Checkpoint)</td><td>50 KGS p. P.</td><td>17–20 km oberhalb des Dorfs; ob die Straße geräumt ist, ist offen</td><td>nicht nötig · Tag 7</td></tr>
-    <tr><td>Skazka-Canyon</td><td>50 KGS p. P.</td><td>bar; offen laut Nomad's Land 9–17 Uhr, laut Destination South Shore nur Mai–Sept. – bei Gulmira fragen</td><td>nicht nötig · Tag 7</td></tr>
-    <tr><td>Salbuurun komplett (Destination South Shore)</td><td>7.000 KGS pro Gruppe</td><td>90 Min.: Steinadler, Taigan-Hunde, berittene Bogenschützen; pro Gruppe</td><td>Februar · Tag 8, 10:00</td></tr>
-    <tr><td>Filzwerkstatt Altyn Oimok</td><td>3.500 KGS pro Gruppe</td><td>offiziell ab 5 Pers. (700 KGS p. P.) – zu dritt Preis für 5, ca. 1.167 KGS p. P.</td><td>Februar · Tag 8, 12:00</td></tr>
-    <tr><td>Jurtenbau in Kyzyl-Tuu</td><td>6.500 KGS pro Gruppe</td><td>offiziell ab 5 Pers. (1.300 KGS p. P.) – zu dritt Preis für 5, ca. 2.167 KGS p. P.; Transport und Guide inklusive</td><td>Februar · Tag 8, 14:00</td></tr>
-    <tr><td>Reiten in Supara Chunkurchak (1 Std.)</td><td>10–30 USD p. P.</td><td>mit Pferdeführer; Winterbetrieb Anfang März telefonisch klären</td><td>Anfang März anrufen · Tag 9</td></tr>
-    <tr><td>Bogenschießen-Masterclass</td><td>6 USD p. P.</td><td>fragen, ob ein Bogen-Meister da ist</td><td>mit Reiten · Tag 9</td></tr>
-    <tr><td>Banja „Jyrgal“ (Toktogul-Str. 53)</td><td>1.000 KGS p. P.</td><td>getrennte Bereiche; Preis laut Preisliste 2024</td><td>nicht nötig · Tag 9, 18:30</td></tr>
-    <tr><td>Honigverkostung EthnoMir (optional)</td><td>450 KGS p. P.</td><td>zehn Sorten, 2 Tage vorher reservieren</td><td>2 Tage vorher · Tag 4</td></tr>
-    <tr><td>Schneemobil-Tandemtour Jyrgalan (optional)</td><td>ab 5.000 KGS p. P.</td><td>mind. zwei Schneemobile, einige Tage vorher buchen</td><td>einige Tage vorher · Tag 5</td></tr>
-    <tr><td>Bogenbau-Kurs Salbuurun (optional)</td><td>2.000 KGS pro Gruppe</td><td>35 Min.</td><td>vor Ort · Tag 8</td></tr>
-    <tr><td>Sky Bridge Chunkurchak (optional)</td><td>6 USD p. P.</td><td>falls geöffnet</td><td>vor Ort · Tag 9</td></tr>
+    <tr><td data-label="Was">Nationalpark Ala-Archa</td><td data-label="Preis">250 KGS p. P.</td><td data-label="Hinweis">Eintritt per QR-Code oder Karte (Bargeld unsicher); E-Shuttle zur Alpinbasis kostenlos</td><td data-label="Reservieren · wann">nicht nötig · Tag 2</td></tr>
+    <tr><td data-label="Was">Burana-Turm mit Balbal-Feld und Museum</td><td data-label="Preis">220 KGS p. P.</td><td data-label="Hinweis">nur bar, kleine Scheine; geöffnet ca. 9–17 Uhr (Blogberichte)</td><td data-label="Reservieren · wann">nicht nötig · Tag 3, ca. 9–17 Uhr</td></tr>
+    <tr><td data-label="Was">Folkloreshow im Dastorkon (Karakol)</td><td data-label="Preis">700 KGS pro Gruppe</td><td data-label="Hinweis">30 Min. Musik und Gesang beim Abendessen; pro Gruppe</td><td data-label="Reservieren · wann">1 Tag vorher · Tag 3, 19:30</td></tr>
+    <tr><td data-label="Was">Stadtrundgang mit Destination Karakol</td><td data-label="Preis">500 KGS p. P.</td><td data-label="Hinweis">1,5–2 Std.: Dunganen-Moschee, Holzkirche, Märkte</td><td data-label="Reservieren · wann">Februar · Tag 4, 09:30</td></tr>
+    <tr><td data-label="Was">Dunganen-Familienessen in Yrdyk</td><td data-label="Preis">6.400 KGS pro Gruppe</td><td data-label="Hinweis">ab 1.600 KGS p. P., mind. 4 Pers. – zu dritt zahlt ihr den Preis für 4; Transport 1.000 KGS pro Gruppe extra</td><td data-label="Reservieren · wann">mind. 1 Tag vorher · Tag 4, 18:00</td></tr>
+    <tr><td data-label="Was">Schneeschuh-Guide Jyrgalan</td><td data-label="Preis">25–40 € pro Tag (Richtwert)</td><td data-label="Hinweis">Destination Jyrgalan oder Kyrgyz Horizons; Schneeschuhe vor Ort leihen</td><td data-label="Reservieren · wann">Februar · Tag 5</td></tr>
+    <tr><td data-label="Was">Nationalpark Ak-Suu (Altyn-Arashan)</td><td data-label="Preis">220 KGS p. P.</td><td data-label="Hinweis">bar am Eingang</td><td data-label="Reservieren · wann">nicht nötig · Tag 6</td></tr>
+    <tr><td data-label="Was">Bergguide Altyn-Arashan (2 Tage)</td><td data-label="Preis">25–40 € pro Tag (Richtwert)</td><td data-label="Hinweis">über Destination Karakol; fragen, ob Übernachtung und Essen des Guides extra sind</td><td data-label="Reservieren · wann">Februar · Tag 6–7</td></tr>
+    <tr><td data-label="Was">Barskoon-Wasserfälle (Checkpoint)</td><td data-label="Preis">50 KGS p. P.</td><td data-label="Hinweis">17–20 km oberhalb des Dorfs; ob die Straße geräumt ist, ist offen</td><td data-label="Reservieren · wann">nicht nötig · Tag 7</td></tr>
+    <tr><td data-label="Was">Skazka-Canyon</td><td data-label="Preis">50 KGS p. P.</td><td data-label="Hinweis">bar; offen laut Nomad's Land 9–17 Uhr, laut Destination South Shore nur Mai–Sept. – bei Gulmira fragen</td><td data-label="Reservieren · wann">nicht nötig · Tag 7</td></tr>
+    <tr><td data-label="Was">Salbuurun komplett (Destination South Shore)</td><td data-label="Preis">7.000 KGS pro Gruppe</td><td data-label="Hinweis">90 Min.: Steinadler, Taigan-Hunde, berittene Bogenschützen; pro Gruppe</td><td data-label="Reservieren · wann">Februar · Tag 8, 10:00</td></tr>
+    <tr><td data-label="Was">Filzwerkstatt Altyn Oimok</td><td data-label="Preis">3.500 KGS pro Gruppe</td><td data-label="Hinweis">offiziell ab 5 Pers. (700 KGS p. P.) – zu dritt Preis für 5, ca. 1.167 KGS p. P.</td><td data-label="Reservieren · wann">Februar · Tag 8, 12:00</td></tr>
+    <tr><td data-label="Was">Jurtenbau in Kyzyl-Tuu</td><td data-label="Preis">6.500 KGS pro Gruppe</td><td data-label="Hinweis">offiziell ab 5 Pers. (1.300 KGS p. P.) – zu dritt Preis für 5, ca. 2.167 KGS p. P.; Transport und Guide inklusive</td><td data-label="Reservieren · wann">Februar · Tag 8, 14:00</td></tr>
+    <tr><td data-label="Was">Reiten in Supara Chunkurchak (1 Std.)</td><td data-label="Preis">10–30 USD p. P.</td><td data-label="Hinweis">mit Pferdeführer; Winterbetrieb Anfang März telefonisch klären</td><td data-label="Reservieren · wann">Anfang März anrufen · Tag 9</td></tr>
+    <tr><td data-label="Was">Bogenschießen-Masterclass</td><td data-label="Preis">6 USD p. P.</td><td data-label="Hinweis">fragen, ob ein Bogen-Meister da ist</td><td data-label="Reservieren · wann">mit Reiten · Tag 9</td></tr>
+    <tr><td data-label="Was">Banja „Jyrgal“ (Toktogul-Str. 53)</td><td data-label="Preis">1.000 KGS p. P.</td><td data-label="Hinweis">getrennte Bereiche; Preis laut Preisliste 2024</td><td data-label="Reservieren · wann">nicht nötig · Tag 9, 18:30</td></tr>
+    <tr><td data-label="Was">Honigverkostung EthnoMir (optional)</td><td data-label="Preis">450 KGS p. P.</td><td data-label="Hinweis">zehn Sorten, 2 Tage vorher reservieren</td><td data-label="Reservieren · wann">2 Tage vorher · Tag 4</td></tr>
+    <tr><td data-label="Was">Schneemobil-Tandemtour Jyrgalan (optional)</td><td data-label="Preis">ab 5.000 KGS p. P.</td><td data-label="Hinweis">mind. zwei Schneemobile, einige Tage vorher buchen</td><td data-label="Reservieren · wann">einige Tage vorher · Tag 5</td></tr>
+    <tr><td data-label="Was">Bogenbau-Kurs Salbuurun (optional)</td><td data-label="Preis">2.000 KGS pro Gruppe</td><td data-label="Hinweis">35 Min.</td><td data-label="Reservieren · wann">vor Ort · Tag 8</td></tr>
+    <tr><td data-label="Was">Sky Bridge Chunkurchak (optional)</td><td data-label="Preis">6 USD p. P.</td><td data-label="Hinweis">falls geöffnet</td><td data-label="Reservieren · wann">vor Ort · Tag 9</td></tr>
   </tbody>
 </table></div>
 <p style='font-size:.86rem;color:var(--ink2)'>Bargeld: Burana, Skazka, Barskoon und der Nationalpark Ak-Suu nehmen nur Bargeld in kleinen Scheinen; nur Ala-Archa läuft per QR-Code oder Karte.</p>
@@ -611,14 +635,14 @@ b,strong{color:var(--ink)}
 <div class="eyebrow">Unterkunft</div>
 <h2>Unterkunft · vier Orte, neun Nächte</h2>
 <p class="lead">Schlafsaal oder Jurte – günstig, aber gut bewertet. Während Tag 6–7 bleibt das große Gepäck im Hostel Nice.</p>
-<div style="overflow-x:auto"><table class="tb">
+<div style="overflow-x:auto"><table class="tb stack">
   <colgroup><col style="width:20%"><col style="width:46%"><col style="width:34%"></colgroup>
-  <thead><tr><th>Nächte</th><th>Wo · was · Preis</th><th>Buchen · Hinweise</th></tr></thead>
+  <thead><tr class="thr"><th>Nächte</th><th>Wo · was · Preis</th><th>Buchen · Hinweise</th></tr></thead>
   <tbody>
-    <tr><td>Do 25.–Sa 27.03. (2) und Do 01.–Sa 03.04. (2)</td><td><b>Meeting Place Bishkek</b>, Tschui-Prospekt 180a/1 – Schlafsaal ca. 6–14 € p. P. und Nacht, ca. 9 Min. zu Fuß zum Manas-Platz</td><td>Booking.com oder Hostelworld; Check-in/-out laut Portalen 12 oder 14 Uhr – beim Buchen klären. Nur 2 Bewertungen: sicherer ist Aruu Hostel (9,7; ab 15,21 USD)</td></tr>
-    <tr><td>Sa 27.–Di 30.03. (3)</td><td><b>Hostel Nice Karakol</b>, Gebze-Straße – Schlafsaal ab 6,30 USD, Frühstück 4 USD; 9,7 von 10 bei 233 Bewertungen</td><td>Booking.com; Gepäck bleibt an Tag 6–7 im Hostel. Alternative: Eagle's Nest ab 4,25 USD (9,1)</td></tr>
-    <tr><td>Di 30.–Mi 31.03. (1)</td><td><b>Gästehaus Elza, Altyn-Arashan</b> (ca. 2.500 m) – ca. 1.000–2.100 KGS p. P., teils mit Halbpension; eigene warme Quelle mit Becken</td><td>über den Guide buchen und fragen: offen, geheizt, Essen? Alternative: Ala-Kul Guest House, Tel. 0703 160 414</td></tr>
-    <tr><td>Mi 31.03.–Do 01.04. (1)</td><td><b>Gästehaus Gulmira, Bokonbaevo</b> – Jurten-Schlafsaal mit 5 Plätzen, ca. 350–1.500 KGS mit Frühstück; Abendessen mit der Familie gegen Aufpreis</td><td>Booking.com; dabei fragen, ob Skazka Ende März offen ist. Alternative: Guest House Akbermet</td></tr>
+    <tr><td data-label="Nächte">Do 25.–Sa 27.03. (2) und Do 01.–Sa 03.04. (2)</td><td data-label="Wo · was · Preis"><b>Meeting Place Bishkek</b>, Tschui-Prospekt 180a/1 – Schlafsaal ca. 6–14 € p. P. und Nacht, ca. 9 Min. zu Fuß zum Manas-Platz</td><td data-label="Buchen · Hinweise">Booking.com oder Hostelworld; Check-in/-out laut Portalen 12 oder 14 Uhr – beim Buchen klären. Nur 2 Bewertungen: sicherer ist Aruu Hostel (9,7; ab 15,21 USD)</td></tr>
+    <tr><td data-label="Nächte">Sa 27.–Di 30.03. (3)</td><td data-label="Wo · was · Preis"><b>Hostel Nice Karakol</b>, Gebze-Straße – Schlafsaal ab 6,30 USD, Frühstück 4 USD; 9,7 von 10 bei 233 Bewertungen</td><td data-label="Buchen · Hinweise">Booking.com; Gepäck bleibt an Tag 6–7 im Hostel. Alternative: Eagle's Nest ab 4,25 USD (9,1)</td></tr>
+    <tr><td data-label="Nächte">Di 30.–Mi 31.03. (1)</td><td data-label="Wo · was · Preis"><b>Gästehaus Elza, Altyn-Arashan</b> (ca. 2.500 m) – ca. 1.000–2.100 KGS p. P., teils mit Halbpension; eigene warme Quelle mit Becken</td><td data-label="Buchen · Hinweise">über den Guide buchen und fragen: offen, geheizt, Essen? Alternative: Ala-Kul Guest House, Tel. 0703 160 414</td></tr>
+    <tr><td data-label="Nächte">Mi 31.03.–Do 01.04. (1)</td><td data-label="Wo · was · Preis"><b>Gästehaus Gulmira, Bokonbaevo</b> – Jurten-Schlafsaal mit 5 Plätzen, ca. 350–1.500 KGS mit Frühstück; Abendessen mit der Familie gegen Aufpreis</td><td data-label="Buchen · Hinweise">Booking.com; dabei fragen, ob Skazka Ende März offen ist. Alternative: Guest House Akbermet</td></tr>
   </tbody>
 </table></div>
 <p style='font-size:.86rem;color:var(--ink2)'><b>Vor dem Buchen drei Fragen:</b> Endpreis inklusive Steuern? Bis wann kostenlos stornierbar? Was sagen die neuesten Bewertungen zu Heizung und Warmwasser?</p>
@@ -638,7 +662,7 @@ b,strong{color:var(--ink)}
 <p style="font-weight:700;margin:14px 0 4px">Nach Kategorien</p>
 <div style="overflow-x:auto"><table class="tb"><colgroup><col style="width:40%"><col style="width:32%"><col style="width:28%"></colgroup><tr><th>Kategorie</th><th>Summe (€)</th><th>pro Person</th></tr><tr><td>Flug</td><td>1.671–2.202 €</td><td>557–734 €</td></tr><tr><td>Touren und Eintritte</td><td>441–541 €</td><td>147–180 €</td></tr><tr><td>Essen</td><td>284–467 €</td><td>95–156 €</td></tr><tr><td>Fernverkehr</td><td>234–253 €</td><td>78–84 €</td></tr><tr><td>Unterkunft</td><td>166–363 €</td><td>55–121 €</td></tr><tr><td>Sonstiges</td><td>132–246 €</td><td>44–82 €</td></tr><tr><td>Nahverkehr</td><td>66–87 €</td><td>22–29 €</td></tr></table></div>
 <p style="font-weight:700;margin:14px 0 4px">Alle Posten</p>
-<div style="overflow-x:auto"><table class="tb"><colgroup><col style="width:30%"><col style="width:30%"><col style="width:40%"></colgroup><tr><th>Posten</th><th>Betrag (€)</th><th>Hinweis / Quelle</th></tr><tr><td>Marschrutka 380 Flughafen → Zentrum</td><td>40–60 KGS × 3 Pers. ≈ 1–2 €</td><td style='font-size:.85rem'>Flughafen Manas, port.kg (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Bus Nr. 1 hin und zurück</td><td>50 KGS × 2 × 3 Pers. ≈ 3 €</td><td style='font-size:.85rem'>Travelbelka, Sept. 2026 (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Privattransfer mit zwei Stopps (ab-Preis)</td><td>65 USD × 3 Pers. ≈ 178 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>daytrip.com, ab 65 USD p. P. (Version 4, Recherche 25.–27.11.2026); Endpreis mit Stopps beim Buchen</td></tr><tr><td>Marschrutka 101 hin und zurück</td><td>20 KGS × 2 × 3 Pers. ≈ 1 €</td><td style='font-size:.85rem'>Destination Karakol (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Marschrutka 372 hin und zurück</td><td>100 KGS × 2 × 3 Pers. ≈ 6 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>ab 100 KGS (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Marschrutka 331 hin und zurück</td><td>120–200 KGS × 2 × 3 Pers. ≈ 8–13 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Beyond Wild Places / Nomadasaurus (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Taxi Karakol ↔ Ak-Suu (2 Fahrten)</td><td>350 KGS × 2 ≈ 7 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>ca. 350 KGS pro Auto (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Marschrutka 315 bis Barskoon</td><td>300 KGS × 3 Pers. ≈ 9 €</td><td style='font-size:.85rem'>Myway Transport Guide (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Dorftaxi Barskoon → Skazka → Bokonbaevo</td><td>3.000–4.500 KGS ≈ 31–47 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Schätzung (Version 4, Recherche 25.–27.11.2026); Preis vor der Fahrt festmachen</td></tr><tr><td>Bokonbaevo → Balykchy → Bischkek</td><td>500–600 KGS × 3 Pers. ≈ 16–19 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Balykchy–Bischkek 300 KGS (Bürgermeisteramt Bischkek); Bokonbaevo–Balykchy geschätzt</td></tr><tr><td>Yandex Go Busbahnhof → Hostel</td><td>200–400 KGS ≈ 2–4 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Schätzung</td></tr><tr><td>Taxi Chunkurchak hin und zurück</td><td>12–18 USD × 2 ≈ 22–33 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Schätzung (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Yandex Go nachts zum Flughafen</td><td>500–700 KGS ≈ 5–7 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Flughafen Manas / vc.ru (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Eintritt Ala-Archa</td><td>250 KGS × 3 Pers. ≈ 8 €</td><td style='font-size:.85rem'>Travelbelka, Sept. 2026 (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Eintritt Burana-Turm</td><td>220 KGS × 3 Pers. ≈ 7 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Reiseblogs (Megan Starr, A Social Nomad), kein offizieller Preis gefunden; Abfrage 27.11.2026</td></tr><tr><td>Folkloreshow Dastorkon</td><td>700 KGS ≈ 7 €</td><td style='font-size:.85rem'>Advantour (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Stadtrundgang Karakol</td><td>500 KGS × 3 Pers. ≈ 16 €</td><td style='font-size:.85rem'>Advantour (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Dunganen-Familienessen (Preis für 4 Pers.)</td><td>6.400 KGS ≈ 67 €</td><td style='font-size:.85rem'>Destination Karakol: ab 1.600 KGS p. P., ab 4 Pers. (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Transport zum Familienessen Yrdyk</td><td>1.000 KGS ≈ 10 €</td><td style='font-size:.85rem'>Destination Karakol (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Schneeschuh-Guide Jyrgalan (1 Tag)</td><td>25–40 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Richtwert Guide 25–40 € pro Tag (Hostelworld-Blog, Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Nationalpark Ak-Suu</td><td>220 KGS × 3 Pers. ≈ 7 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Version 4, Recherche 25.–27.11.2026</td></tr><tr><td>Bergguide Altyn-Arashan (2 Tage)</td><td>25–40 € × 2 ≈ 50–80 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Richtwert Guide 25–40 € pro Tag (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Checkpoint Barskoon</td><td>50 KGS × 3 Pers. ≈ 2 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Alatau Guide (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Skazka-Canyon</td><td>50 KGS × 3 Pers. ≈ 2 €</td><td style='font-size:.85rem'>Nomad's Land (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Salbuurun komplett</td><td>7.000 KGS ≈ 73 €</td><td style='font-size:.85rem'>Destination South Shore (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Filzwerkstatt (Preis für 5)</td><td>3.500 KGS ≈ 36 €</td><td style='font-size:.85rem'>Destination South Shore: 700 KGS p. P. ab 5 Pers. (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Jurtenbau (Preis für 5)</td><td>6.500 KGS ≈ 68 €</td><td style='font-size:.85rem'>Destination South Shore: 1.300 KGS p. P. ab 5 Pers. (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Reiten 1 Std.</td><td>10–30 USD × 3 Pers. ≈ 27–82 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Asiamix 10–15 USD/Std., Sputnik8 30 USD (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Bogenschießen-Masterclass</td><td>6 USD × 3 Pers. ≈ 16 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Tourbeschreibung AAA Tripcanvas (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Banja Jyrgal</td><td>1.000 KGS × 3 Pers. ≈ 31 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>2GIS-Preisliste 2024 (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Meeting Place, 2 Nächte (25.–27.03.)</td><td>6–14 € × 2 × 3 Pers. ≈ 36–84 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Booking.com/Hostelworld (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Meeting Place, 2 Nächte (01.–03.04.)</td><td>6–14 € × 2 × 3 Pers. ≈ 36–84 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Booking.com/Hostelworld (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Hostel Nice, 3 Nächte</td><td>6,30–10 USD × 3 × 3 Pers. ≈ 52–82 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Booking.com ab 6,30 USD (Version 4, Recherche 25.–27.11.2026); Obergrenze geschätzt</td></tr><tr><td>Gästehaus Elza mit Halbpension</td><td>1.000–2.100 KGS × 3 Pers. ≈ 31–66 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>ältere Bewertungen / Nomad's Land (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Gästehaus Gulmira mit Frühstück</td><td>350–1.500 KGS × 3 Pers. ≈ 11–47 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Booking.com (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Frühstück, Picknicks und Snacks (9 Tage)</td><td>3.000–5.500 KGS × 3 Pers. ≈ 94–172 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Schätzung: 5 Frühstücke à 150–300, 4 Picknicks à 300–500, Wasser/Tee/Snacks 150–250 pro Tag</td></tr><tr><td>Navat Mittagessen</td><td>600–900 KGS × 3 Pers. ≈ 19–28 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>navat.kg Speisekarte (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Faiza Abendessen</td><td>300–500 KGS × 3 Pers. ≈ 9–16 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Lagman 190–270 KGS (Version 4, Recherche 25.–27.11.2026) + Tee/Salat</td></tr><tr><td>Arzu Abendessen</td><td>600–1.000 KGS × 3 Pers. ≈ 19–31 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Schätzung</td></tr><tr><td>Dastorkon Abendessen</td><td>500–800 KGS × 3 Pers. ≈ 16–25 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Schätzung</td></tr><tr><td>Ashlan-Fu</td><td>100–150 KGS × 3 Pers. ≈ 3–5 €</td><td style='font-size:.85rem'>Version 4, Recherche 25.–27.11.2026</td></tr><tr><td>Frühstück Hostel Nice (2×)</td><td>4 USD × 2 × 3 Pers. ≈ 22 €</td><td style='font-size:.85rem'>Booking.com (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td>Karakol Lighthouse Abendessen</td><td>500–800 KGS × 3 Pers. ≈ 16–25 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Schätzung</td></tr><tr><td>Karakol Coffee Mittagessen</td><td>300–500 KGS × 3 Pers. ≈ 9–16 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Schätzung</td></tr><tr><td>Abendessen Familie Gulmira</td><td>400–700 KGS × 3 Pers. ≈ 13–22 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Schätzung; Aufpreis bei Buchung erfragen</td></tr><tr><td>Mittagessen Bokonbaevo</td><td>300–500 KGS × 3 Pers. ≈ 9–16 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Schätzung</td></tr><tr><td>Spätes Abendessen Bischkek</td><td>300–500 KGS × 3 Pers. ≈ 9–16 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Schätzung</td></tr><tr><td>Mittagessen Supara</td><td>700–1.200 KGS × 3 Pers. ≈ 22–38 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Schätzung</td></tr><tr><td>Abschiedsessen Navat</td><td>800–1.200 KGS × 3 Pers. ≈ 25–38 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>navat.kg: Hauptgerichte 505–620, Kuurdak 875 KGS</td></tr><tr><td>Flüge STR ⇄ FRU (nur Handgepäck bis mit 1 Koffer)</td><td>557–734 € × 3 Pers. ≈ 1.671–2.202 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Kiwi.com, Abfrage 27.11.2026, 3 Erw.: 1.672 € nur Handgepäck, 2.202 € mit 1 Koffer p. P.</td></tr><tr><td>SIM-Karte</td><td>300–500 KGS × 3 Pers. ≈ 9–16 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Version 4, Recherche 25.–27.11.2026</td></tr><tr><td>Grödel</td><td>20–35 € × 3 Pers. ≈ 60–105 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Richtwert Outdoorhandel</td></tr><tr><td>Trinkgeld</td><td>1.000–2.000 KGS × 3 Pers. ≈ 31–63 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Richtwert</td></tr><tr><td>Puffer unterwegs</td><td>1.000–2.000 KGS × 3 Pers. ≈ 31–63 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem'>Richtwert</td></tr></table></div>
+<div style="overflow-x:auto"><table class="tb stack"><colgroup><col style="width:30%"><col style="width:30%"><col style="width:40%"></colgroup><tr class="thr"><th>Posten</th><th>Betrag (€)</th><th>Hinweis / Quelle</th></tr><tr><td data-label="Posten">Marschrutka 380 Flughafen → Zentrum</td><td data-label="Betrag (€)">40–60 KGS × 3 Pers. ≈ 1–2 €</td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Flughafen Manas, port.kg (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Bus Nr. 1 hin und zurück</td><td data-label="Betrag (€)">50 KGS × 2 × 3 Pers. ≈ 3 €</td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Travelbelka, Sept. 2026 (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Privattransfer mit zwei Stopps (ab-Preis)</td><td data-label="Betrag (€)">65 USD × 3 Pers. ≈ 178 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">daytrip.com, ab 65 USD p. P. (Version 4, Recherche 25.–27.11.2026); Endpreis mit Stopps beim Buchen</td></tr><tr><td data-label="Posten">Marschrutka 101 hin und zurück</td><td data-label="Betrag (€)">20 KGS × 2 × 3 Pers. ≈ 1 €</td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Destination Karakol (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Marschrutka 372 hin und zurück</td><td data-label="Betrag (€)">100 KGS × 2 × 3 Pers. ≈ 6 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">ab 100 KGS (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Marschrutka 331 hin und zurück</td><td data-label="Betrag (€)">120–200 KGS × 2 × 3 Pers. ≈ 8–13 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Beyond Wild Places / Nomadasaurus (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Taxi Karakol ↔ Ak-Suu (2 Fahrten)</td><td data-label="Betrag (€)">350 KGS × 2 ≈ 7 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">ca. 350 KGS pro Auto (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Marschrutka 315 bis Barskoon</td><td data-label="Betrag (€)">300 KGS × 3 Pers. ≈ 9 €</td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Myway Transport Guide (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Dorftaxi Barskoon → Skazka → Bokonbaevo</td><td data-label="Betrag (€)">3.000–4.500 KGS ≈ 31–47 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Schätzung (Version 4, Recherche 25.–27.11.2026); Preis vor der Fahrt festmachen</td></tr><tr><td data-label="Posten">Bokonbaevo → Balykchy → Bischkek</td><td data-label="Betrag (€)">500–600 KGS × 3 Pers. ≈ 16–19 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Balykchy–Bischkek 300 KGS (Bürgermeisteramt Bischkek); Bokonbaevo–Balykchy geschätzt</td></tr><tr><td data-label="Posten">Yandex Go Busbahnhof → Hostel</td><td data-label="Betrag (€)">200–400 KGS ≈ 2–4 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Schätzung</td></tr><tr><td data-label="Posten">Taxi Chunkurchak hin und zurück</td><td data-label="Betrag (€)">12–18 USD × 2 ≈ 22–33 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Schätzung (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Yandex Go nachts zum Flughafen</td><td data-label="Betrag (€)">500–700 KGS ≈ 5–7 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Flughafen Manas / vc.ru (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Eintritt Ala-Archa</td><td data-label="Betrag (€)">250 KGS × 3 Pers. ≈ 8 €</td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Travelbelka, Sept. 2026 (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Eintritt Burana-Turm</td><td data-label="Betrag (€)">220 KGS × 3 Pers. ≈ 7 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Reiseblogs (Megan Starr, A Social Nomad), kein offizieller Preis gefunden; Abfrage 27.11.2026</td></tr><tr><td data-label="Posten">Folkloreshow Dastorkon</td><td data-label="Betrag (€)">700 KGS ≈ 7 €</td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Advantour (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Stadtrundgang Karakol</td><td data-label="Betrag (€)">500 KGS × 3 Pers. ≈ 16 €</td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Advantour (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Dunganen-Familienessen (Preis für 4 Pers.)</td><td data-label="Betrag (€)">6.400 KGS ≈ 67 €</td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Destination Karakol: ab 1.600 KGS p. P., ab 4 Pers. (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Transport zum Familienessen Yrdyk</td><td data-label="Betrag (€)">1.000 KGS ≈ 10 €</td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Destination Karakol (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Schneeschuh-Guide Jyrgalan (1 Tag)</td><td data-label="Betrag (€)">25–40 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Richtwert Guide 25–40 € pro Tag (Hostelworld-Blog, Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Nationalpark Ak-Suu</td><td data-label="Betrag (€)">220 KGS × 3 Pers. ≈ 7 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Version 4, Recherche 25.–27.11.2026</td></tr><tr><td data-label="Posten">Bergguide Altyn-Arashan (2 Tage)</td><td data-label="Betrag (€)">25–40 € × 2 ≈ 50–80 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Richtwert Guide 25–40 € pro Tag (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Checkpoint Barskoon</td><td data-label="Betrag (€)">50 KGS × 3 Pers. ≈ 2 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Alatau Guide (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Skazka-Canyon</td><td data-label="Betrag (€)">50 KGS × 3 Pers. ≈ 2 €</td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Nomad's Land (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Salbuurun komplett</td><td data-label="Betrag (€)">7.000 KGS ≈ 73 €</td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Destination South Shore (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Filzwerkstatt (Preis für 5)</td><td data-label="Betrag (€)">3.500 KGS ≈ 36 €</td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Destination South Shore: 700 KGS p. P. ab 5 Pers. (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Jurtenbau (Preis für 5)</td><td data-label="Betrag (€)">6.500 KGS ≈ 68 €</td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Destination South Shore: 1.300 KGS p. P. ab 5 Pers. (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Reiten 1 Std.</td><td data-label="Betrag (€)">10–30 USD × 3 Pers. ≈ 27–82 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Asiamix 10–15 USD/Std., Sputnik8 30 USD (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Bogenschießen-Masterclass</td><td data-label="Betrag (€)">6 USD × 3 Pers. ≈ 16 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Tourbeschreibung AAA Tripcanvas (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Banja Jyrgal</td><td data-label="Betrag (€)">1.000 KGS × 3 Pers. ≈ 31 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">2GIS-Preisliste 2024 (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Meeting Place, 2 Nächte (25.–27.03.)</td><td data-label="Betrag (€)">6–14 € × 2 × 3 Pers. ≈ 36–84 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Booking.com/Hostelworld (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Meeting Place, 2 Nächte (01.–03.04.)</td><td data-label="Betrag (€)">6–14 € × 2 × 3 Pers. ≈ 36–84 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Booking.com/Hostelworld (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Hostel Nice, 3 Nächte</td><td data-label="Betrag (€)">6,30–10 USD × 3 × 3 Pers. ≈ 52–82 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Booking.com ab 6,30 USD (Version 4, Recherche 25.–27.11.2026); Obergrenze geschätzt</td></tr><tr><td data-label="Posten">Gästehaus Elza mit Halbpension</td><td data-label="Betrag (€)">1.000–2.100 KGS × 3 Pers. ≈ 31–66 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">ältere Bewertungen / Nomad's Land (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Gästehaus Gulmira mit Frühstück</td><td data-label="Betrag (€)">350–1.500 KGS × 3 Pers. ≈ 11–47 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Booking.com (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Frühstück, Picknicks und Snacks (9 Tage)</td><td data-label="Betrag (€)">3.000–5.500 KGS × 3 Pers. ≈ 94–172 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Schätzung: 5 Frühstücke à 150–300, 4 Picknicks à 300–500, Wasser/Tee/Snacks 150–250 pro Tag</td></tr><tr><td data-label="Posten">Navat Mittagessen</td><td data-label="Betrag (€)">600–900 KGS × 3 Pers. ≈ 19–28 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">navat.kg Speisekarte (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Faiza Abendessen</td><td data-label="Betrag (€)">300–500 KGS × 3 Pers. ≈ 9–16 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Lagman 190–270 KGS (Version 4, Recherche 25.–27.11.2026) + Tee/Salat</td></tr><tr><td data-label="Posten">Arzu Abendessen</td><td data-label="Betrag (€)">600–1.000 KGS × 3 Pers. ≈ 19–31 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Schätzung</td></tr><tr><td data-label="Posten">Dastorkon Abendessen</td><td data-label="Betrag (€)">500–800 KGS × 3 Pers. ≈ 16–25 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Schätzung</td></tr><tr><td data-label="Posten">Ashlan-Fu</td><td data-label="Betrag (€)">100–150 KGS × 3 Pers. ≈ 3–5 €</td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Version 4, Recherche 25.–27.11.2026</td></tr><tr><td data-label="Posten">Frühstück Hostel Nice (2×)</td><td data-label="Betrag (€)">4 USD × 2 × 3 Pers. ≈ 22 €</td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Booking.com (Version 4, Recherche 25.–27.11.2026)</td></tr><tr><td data-label="Posten">Karakol Lighthouse Abendessen</td><td data-label="Betrag (€)">500–800 KGS × 3 Pers. ≈ 16–25 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Schätzung</td></tr><tr><td data-label="Posten">Karakol Coffee Mittagessen</td><td data-label="Betrag (€)">300–500 KGS × 3 Pers. ≈ 9–16 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Schätzung</td></tr><tr><td data-label="Posten">Abendessen Familie Gulmira</td><td data-label="Betrag (€)">400–700 KGS × 3 Pers. ≈ 13–22 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Schätzung; Aufpreis bei Buchung erfragen</td></tr><tr><td data-label="Posten">Mittagessen Bokonbaevo</td><td data-label="Betrag (€)">300–500 KGS × 3 Pers. ≈ 9–16 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Schätzung</td></tr><tr><td data-label="Posten">Spätes Abendessen Bischkek</td><td data-label="Betrag (€)">300–500 KGS × 3 Pers. ≈ 9–16 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Schätzung</td></tr><tr><td data-label="Posten">Mittagessen Supara</td><td data-label="Betrag (€)">700–1.200 KGS × 3 Pers. ≈ 22–38 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Schätzung</td></tr><tr><td data-label="Posten">Abschiedsessen Navat</td><td data-label="Betrag (€)">800–1.200 KGS × 3 Pers. ≈ 25–38 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">navat.kg: Hauptgerichte 505–620, Kuurdak 875 KGS</td></tr><tr><td data-label="Posten">Flüge STR ⇄ FRU (nur Handgepäck bis mit 1 Koffer)</td><td data-label="Betrag (€)">557–734 € × 3 Pers. ≈ 1.671–2.202 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Kiwi.com, Abfrage 27.11.2026, 3 Erw.: 1.672 € nur Handgepäck, 2.202 € mit 1 Koffer p. P.</td></tr><tr><td data-label="Posten">SIM-Karte</td><td data-label="Betrag (€)">300–500 KGS × 3 Pers. ≈ 9–16 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Version 4, Recherche 25.–27.11.2026</td></tr><tr><td data-label="Posten">Grödel</td><td data-label="Betrag (€)">20–35 € × 3 Pers. ≈ 60–105 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Richtwert Outdoorhandel</td></tr><tr><td data-label="Posten">Trinkgeld</td><td data-label="Betrag (€)">1.000–2.000 KGS × 3 Pers. ≈ 31–63 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Richtwert</td></tr><tr><td data-label="Posten">Puffer unterwegs</td><td data-label="Betrag (€)">1.000–2.000 KGS × 3 Pers. ≈ 31–63 € <span style='color:var(--ink3)'>(geschätzt)</span></td><td style='font-size:.85rem' data-label="Hinweis / Quelle">Richtwert</td></tr></table></div>
 <p style="font-size:.86rem;color:var(--ink2);margin-top:12px"><b>Optional, extra</b>: Honigverkostung, Schneemobil-Tour, Bogenbau-Kurs, Sky Bridge, Thermalbecken Ak-Suu Kench, Familienessen mit Kochkurs, Vornacht bei frühem Flug, Ausweich-Tour Chunkurchak – nicht in der Summe. Versteckte Kosten sind eingeplant: Trinkgeld für Guides und Fahrer, Stadttaxis, Gepäckzuschlag in der Marschrutka, Wasser und Toiletten unterwegs, Gebühren am Geldautomaten. Größter Unsicherheitsfaktor: das Dorftaxi an Tag 7 und die Flugpreise über Ostern.</p>
 </section>
         <section id="sos">
@@ -661,66 +685,66 @@ b,strong{color:var(--ink)}
 <p class="lead">Für jede Hauptmahlzeit eine Hauptwahl und eine Alternative; Preise pro Person laut Quelle, „ca.“ heißt geschätzt, „Snack-Budget“ heißt: steckt im Posten Frühstück & Snacks. Upgrade-Erlebnis: das Dunganen-Familienessen an Tag 4 und – wer mag – der Kochkurs bei Datka Travel.</p>
 
 <p style="font-weight:700;margin:12px 0 4px">Tag 1 · Bischkek: Plov und Lagman</p>
-<table class="tb"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
-<tr><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
-<tr><td><b>Mittag · Navat</b> (Kiew-Straße): Plov, Beshbarmak</td><td>Chaikhana Jalal-Abad (hinter Bishkek City)</td><td>600–900 KGS</td></tr>
-<tr><td><b>Abend · Faiza</b> (Jibek-Jolu 555): Lagman</td><td>Barashek (zentral, kirgisische Küche)</td><td>300–500 KGS</td></tr>
+<table class="tb stack"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
+<tr class="thr"><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Mittag · Navat</b> (Kiew-Straße): Plov, Beshbarmak</td><td data-label="Alternative">Chaikhana Jalal-Abad (hinter Bishkek City)</td><td data-label="p. P.">600–900 KGS</td></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Abend · Faiza</b> (Jibek-Jolu 555): Lagman</td><td data-label="Alternative">Barashek (zentral, kirgisische Küche)</td><td data-label="p. P.">300–500 KGS</td></tr>
 </table>
 
 <p style="font-weight:700;margin:12px 0 4px">Tag 2 · Ala-Archa: Picknick im Schnee</p>
-<table class="tb"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
-<tr><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
-<tr><td><b>Mittag · Picknick</b> vom Osch-Basar</td><td>Nüsse und Trockenobst als Reserve</td><td>Snack-Budget</td></tr>
-<tr><td><b>Abend · Arzu</b> (Jibek-Jolu 311): Schaschlik</td><td>Navat (andere Filiale)</td><td>ca. 600–1.000 KGS</td></tr>
+<table class="tb stack"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
+<tr class="thr"><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Mittag · Picknick</b> vom Osch-Basar</td><td data-label="Alternative">Nüsse und Trockenobst als Reserve</td><td data-label="p. P.">Snack-Budget</td></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Abend · Arzu</b> (Jibek-Jolu 311): Schaschlik</td><td data-label="Alternative">Navat (andere Filiale)</td><td data-label="p. P.">ca. 600–1.000 KGS</td></tr>
 </table>
 
 <p style="font-weight:700;margin:12px 0 4px">Tag 3 · Canyon und Folklore</p>
-<table class="tb"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
-<tr><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
-<tr><td><b>Mittag · Picknick</b> in Konorchek</td><td>Samsa vom Vortag</td><td>Snack-Budget</td></tr>
-<tr><td><b>Abend · Dastorkon</b> mit Folkloreshow: Kuurdak, Mompar</td><td>Karakol Lighthouse</td><td>ca. 500–800 KGS + Show</td></tr>
+<table class="tb stack"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
+<tr class="thr"><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Mittag · Picknick</b> in Konorchek</td><td data-label="Alternative">Samsa vom Vortag</td><td data-label="p. P.">Snack-Budget</td></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Abend · Dastorkon</b> mit Folkloreshow: Kuurdak, Mompar</td><td data-label="Alternative">Karakol Lighthouse</td><td data-label="p. P.">ca. 500–800 KGS + Show</td></tr>
 </table>
 
 <p style="font-weight:700;margin:12px 0 4px">Tag 4 · Karakol: dunganisch</p>
-<table class="tb"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
-<tr><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
-<tr><td><b>Mittag · Ashlan-Fu</b> am Basar (Stand „Saida“)</td><td>Dastorkon: Mompar, Lagman</td><td>100–150 KGS</td></tr>
-<tr><td><b>Abend · Dunganen-Familie</b> in Yrdyk (Tour)</td><td>Karakol Lighthouse</td><td>im Tourpreis</td></tr>
+<table class="tb stack"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
+<tr class="thr"><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Mittag · Ashlan-Fu</b> am Basar (Stand „Saida“)</td><td data-label="Alternative">Dastorkon: Mompar, Lagman</td><td data-label="p. P.">100–150 KGS</td></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Abend · Dunganen-Familie</b> in Yrdyk (Tour)</td><td data-label="Alternative">Karakol Lighthouse</td><td data-label="p. P.">im Tourpreis</td></tr>
 </table>
 
 <p style="font-weight:700;margin:12px 0 4px">Tag 5 · Jyrgalan</p>
-<table class="tb"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
-<tr><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
-<tr><td><b>Mittag · Lunchpaket</b> aus Karakol</td><td>Gästehaus in Jyrgalan (vorher fragen)</td><td>Snack-Budget</td></tr>
-<tr><td><b>Abend · Karakol Lighthouse</b> (Abdrachmanow-Str. 127)</td><td>Kench Café</td><td>ca. 500–800 KGS</td></tr>
+<table class="tb stack"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
+<tr class="thr"><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Mittag · Lunchpaket</b> aus Karakol</td><td data-label="Alternative">Gästehaus in Jyrgalan (vorher fragen)</td><td data-label="p. P.">Snack-Budget</td></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Abend · Karakol Lighthouse</b> (Abdrachmanow-Str. 127)</td><td data-label="Alternative">Kench Café</td><td data-label="p. P.">ca. 500–800 KGS</td></tr>
 </table>
 
 <p style="font-weight:700;margin:12px 0 4px">Tag 6 · Altyn-Arashan</p>
-<table class="tb"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
-<tr><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
-<tr><td><b>Mittag · Lunchpaket</b> unterwegs</td><td>Tee und Snacks</td><td>Snack-Budget</td></tr>
-<tr><td><b>Abend · Gästehaus Elza</b> (Halbpension)</td><td>Ala-Kul Guest House</td><td>im Bettpreis</td></tr>
+<table class="tb stack"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
+<tr class="thr"><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Mittag · Lunchpaket</b> unterwegs</td><td data-label="Alternative">Tee und Snacks</td><td data-label="p. P.">Snack-Budget</td></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Abend · Gästehaus Elza</b> (Halbpension)</td><td data-label="Alternative">Ala-Kul Guest House</td><td data-label="p. P.">im Bettpreis</td></tr>
 </table>
 
 <p style="font-weight:700;margin:12px 0 4px">Tag 7 · Südufer</p>
-<table class="tb"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
-<tr><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
-<tr><td><b>Mittag · Karakol Coffee</b>: Pfannkuchen, Sandwiches</td><td>Dastorkon</td><td>ca. 300–500 KGS</td></tr>
-<tr><td><b>Abend · Familie Gulmira</b>, Bokonbaevo</td><td>Cafe Argymak (Ortsmitte)</td><td>ca. 400–700 KGS</td></tr>
+<table class="tb stack"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
+<tr class="thr"><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Mittag · Karakol Coffee</b>: Pfannkuchen, Sandwiches</td><td data-label="Alternative">Dastorkon</td><td data-label="p. P.">ca. 300–500 KGS</td></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Abend · Familie Gulmira</b>, Bokonbaevo</td><td data-label="Alternative">Cafe Argymak (Ortsmitte)</td><td data-label="p. P.">ca. 400–700 KGS</td></tr>
 </table>
 
 <p style="font-weight:700;margin:12px 0 4px">Tag 8 · Bokonbaevo und Bischkek</p>
-<table class="tb"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
-<tr><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
-<tr><td><b>Mittag · Café Kolomto</b>: Kuurdak</td><td>Cafe Argymak</td><td>ca. 300–500 KGS</td></tr>
-<tr><td><b>Abend · Chaikhana Jalal-Abad</b> (spät, Öffnungszeit prüfen)</td><td>Faiza</td><td>ca. 300–500 KGS</td></tr>
+<table class="tb stack"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
+<tr class="thr"><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Mittag · Café Kolomto</b>: Kuurdak</td><td data-label="Alternative">Cafe Argymak</td><td data-label="p. P.">ca. 300–500 KGS</td></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Abend · Chaikhana Jalal-Abad</b> (spät, Öffnungszeit prüfen)</td><td data-label="Alternative">Faiza</td><td data-label="p. P.">ca. 300–500 KGS</td></tr>
 </table>
 
 <p style="font-weight:700;margin:12px 0 4px">Tag 9 · Abschied</p>
-<table class="tb"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
-<tr><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
-<tr><td><b>Mittag · Supara Chunkurchak</b>: große Jurte, Live-Musik</td><td>Picknick in der Schlucht</td><td>ca. 700–1.200 KGS</td></tr>
-<tr><td><b>Abend · Navat</b>: Abschiedsessen mit Musik</td><td>Barashek</td><td>ca. 800–1.200 KGS</td></tr>
+<table class="tb stack"><colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
+<tr class="thr"><th>Mahlzeit · Hauptwahl</th><th>Alternative</th><th>p. P.</th></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Mittag · Supara Chunkurchak</b>: große Jurte, Live-Musik</td><td data-label="Alternative">Picknick in der Schlucht</td><td data-label="p. P.">ca. 700–1.200 KGS</td></tr>
+<tr><td data-label="Mahlzeit · Hauptwahl"><b>Abend · Navat</b>: Abschiedsessen mit Musik</td><td data-label="Alternative">Barashek</td><td data-label="p. P.">ca. 800–1.200 KGS</td></tr>
 </table>
 
 <p style="font-weight:700;margin:12px 0 4px">Frühstück & Snacks · flexibel</p>
@@ -852,18 +876,25 @@ b,strong{color:var(--ink)}
       daysBtn = document.getElementById("mtnDaysBtn"),
       tocBtn = document.getElementById("mtnTocBtn");
 
-  /* 章节标题表：main section → 标题文本（当天数/板块变化时零维护） */
+  /* 章节标题表：main section → 标题文本（当天数/板块变化时零维护）
+     v1.22：优先取侧栏导航文字（短，且不再把 eyebrow 与 h3 无空格粘连）；
+     无标题的空区块（如未启用的 #intel）不进表——顶栏不再显示内部 id。 */
+  function escH(t){ return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  var navText = {};
+  Array.prototype.forEach.call(document.querySelectorAll(".side nav a[href^='#']"), function(a){
+    navText[a.getAttribute("href").slice(1)] = a.textContent.replace(/\s+/g, " ").trim();
+  });
   var secTitle = {};
   Array.prototype.forEach.call(document.querySelectorAll("main section[id]"), function(s){
-    var h = s.querySelector("h1,h2,.day-head h3,.day-head");
-    var t = (h ? h.textContent : "").replace(/\s+/g, " ").trim();
-    secTitle[s.id] = t || s.id;
+    var h = s.querySelector("h1,h2,h3");
+    var t = navText[s.id] || (h ? h.textContent : "").replace(/\s+/g, " ").trim();
+    if (t) secTitle[s.id] = t;
   });
 
   /* 按天菜单：section id 以 day 开头（自动天数，多天不挤一排——下拉列表） */
   var dh = ['<div class="mtn-label">Nach Tagen</div>'];
   Array.prototype.forEach.call(document.querySelectorAll('main section[id^="day"]'), function(s){
-    dh.push('<a href="#' + s.id + '">' + secTitle[s.id] + "</a>");
+    if (secTitle[s.id]) dh.push('<a href="#' + s.id + '">' + escH(secTitle[s.id]) + "</a>");
   });
   if (dh.length > 1) daysMenu.innerHTML = dh.join("");
   else daysBtn.style.display = "none";
@@ -871,7 +902,7 @@ b,strong{color:var(--ink)}
   /* 目录菜单：本册实际存在的板块 = 左侧栏 nav 链接（单一直接来源，不另维护清单） */
   var toc = ['<div class="mtn-label">Inhalt</div>'];
   Array.prototype.forEach.call(document.querySelectorAll(".side nav a"), function(a){
-    toc.push('<a href="' + a.getAttribute("href") + '">' + a.textContent.trim() + "</a>");
+    toc.push('<a href="' + a.getAttribute("href") + '">' + escH(a.textContent.trim()) + "</a>");
   });
   tocMenu.innerHTML = toc.join("");
 
@@ -895,9 +926,13 @@ b,strong{color:var(--ink)}
       if (ev.target.closest && ev.target.closest("a")) closeMenus();
     });
   });
-  document.addEventListener("click", function(ev){
-    if (!nav.contains(ev.target) && !(ev.target.closest && ev.target.closest(".mtopnav-menu"))) closeMenus();
-  });
+  /* v1.22：iOS Safari 点正文空白处不向 document 派发 click → 另听 touchstart，点菜单外即收起 */
+  function outsideClose(ev){
+    var t = ev.target;
+    if (!nav.contains(t) && !(t.closest && t.closest(".mtopnav-menu"))) closeMenus();
+  }
+  document.addEventListener("click", outsideClose);
+  document.addEventListener("touchstart", outsideClose, { passive: true });
 
   /* 当前章节：视口顶部（导航下沿）所在 section → 标题 + 两菜单高亮 */
   function curId(){
@@ -905,14 +940,14 @@ b,strong{color:var(--ink)}
     var y = window.scrollY + h + 40, cur = null;
     Array.prototype.forEach.call(document.querySelectorAll("main section[id]"), function(s){
       /* 文档坐标=视口坐标+scrollY（offsetTop 受 offsetParent/transform 体系干扰，实测滞后一个 section） */
+      if (!secTitle[s.id]) return;  /* 空区块不参与（v1.22） */
       if (s.getBoundingClientRect().top + window.scrollY <= y) cur = s.id;
     });
     return cur;
   }
   function updateNow(){
     var id = curId();
-    if (!id) return;
-    nowEl.textContent = secTitle[id] || "";
+    nowEl.textContent = id ? (secTitle[id] || "") : "";  /* 首个区块之上清空，不留旧标题（v1.22） */
     [daysMenu, tocMenu].forEach(function(m){
       Array.prototype.forEach.call(m.querySelectorAll("a"), function(a){
         a.classList.toggle("on", a.getAttribute("href") === "#" + id);

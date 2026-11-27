@@ -210,6 +210,9 @@ def main():
     ok("D7 Eintrittspreis aus Kostentabelle (9.600 KGS)", "9.600 KGS" in h)
     ok("D7b Budget-Kategorie heißt „Touren und Eintritte“ (Datenwert bleibt „Eintritt“)",
        "Touren und Eintritte" in h)
+    ok("D7c Handy: lange Tabellen als Karten (.tb.stack + data-label)",
+       '<table class="tb stack">' in h and 'data-label="Preis"' in h)
+    ok("D7d Handy: Werkzeugleiste nur auf dem Desktop (toolbar--desk)", "toolbar--desk" in h)
 
     rc, out = run("consistency.py", out_p)
     ok("D8 Layoutprüfung gegen deutsches Skelett", rc == 0, out.strip().splitlines()[-1] if out.strip() else "")
