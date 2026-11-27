@@ -208,6 +208,8 @@ def main():
     ok("D5 Summe 370 € (von Hand gerechnet)", ">370 €<" in h, str(re.findall(r'class="n">([^<]+)<', h)[:3]))
     ok("D6 pro Person 185 €", ">185 €<" in h)
     ok("D7 Eintrittspreis aus Kostentabelle (9.600 KGS)", "9.600 KGS" in h)
+    ok("D7b Budget-Kategorie heißt „Touren und Eintritte“ (Datenwert bleibt „Eintritt“)",
+       "Touren und Eintritte" in h)
 
     rc, out = run("consistency.py", out_p)
     ok("D8 Layoutprüfung gegen deutsches Skelett", rc == 0, out.strip().splitlines()[-1] if out.strip() else "")

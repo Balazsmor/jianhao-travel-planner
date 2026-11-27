@@ -72,10 +72,20 @@ def _alias(lang, kind, val):
     return m.get(val, val) if isinstance(val, str) else val
 
 
+# Anzeige-Etiketten, die vom deutschen Datenwert abweichen: Der Datenwert bleibt „Eintritt“,
+# im Budget stehen unter 门票 aber auch Touren und Guides – „Eintritt“ allein wäre irreführend.
+DISPLAY_LABELS = {
+    "de": {"category": {"门票": "Touren und Eintritte"}},
+}
+
+
 def display(kind, val, lang):
     """kanonischer Wert -> Anzeige (de); zh = unverändert."""
     if lang == DEFAULT_LANG:
         return val
+    lab = ((DISPLAY_LABELS.get(lang) or {}).get(kind) or {}).get(val)
+    if lab:
+        return lab
     rev = {v: k for k, v in ((ENUM_ALIASES.get(lang) or {}).get(kind) or {}).items()}
     return rev.get(val, val)
 

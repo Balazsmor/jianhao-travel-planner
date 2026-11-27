@@ -27,7 +27,7 @@ Die Konsolenausgaben der Prüfwerkzeuge sind weiterhin überwiegend chinesisch; 
 |---|---|
 | `expenses[].tier` | `Hauptwahl` (zählt zur Summe), `Alternative`, `Optional` |
 | `expenses[].unit` | `pro Person`, `pro Zimmernacht`, `pro Nacht`, `pro Mal`, `pro Tag`, `pauschal` |
-| `expenses[].category` | `Flug`, `Visum`, `Unterkunft`, `Fernverkehr`, `Nahverkehr`, `Eintritt`, `Essen`, `Sonstiges` |
+| `expenses[].category` | `Flug`, `Visum`, `Unterkunft`, `Fernverkehr`, `Nahverkehr`, `Eintritt` (auch Touren und Guides; im Budget als „Touren und Eintritte“ angezeigt), `Essen`, `Sonstiges` |
 | `expenses[].pay_status` / `price_mode` | `offen`, `bezahlt` / `inkl. Steuern`, `netto + Steuer` |
 | `days[].meals` (Schlüssel) | `Frühstück`, `Mittagessen`, `Abendessen` |
 | `tickets[].applicability.reservation` | `Pflicht`, `empfohlen`, `nicht nötig` |
