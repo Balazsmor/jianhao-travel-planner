@@ -33,7 +33,7 @@ import i18n                                          # noqa: E402  语言层（�
 SCHEM = "（示意）"
 LIST_NOTE = "（「约」=按行程正文时长推算的估计抵达；空心点=片区示意，精确位待确认）"
 _TXT_DE = {"SCHEM": " (ungefähr)",
-           "LIST_NOTE": "(„ca.“ = aus den Dauern im Tagesplan geschätzt; hohler Punkt = Lage nur ungefähr)"}
+           "LIST_NOTE": "(Linien verbinden die Stationen als Luftlinie, kein Wegverlauf; „ca.“ = aus den Dauern im Tagesplan geschätzt; hohler Punkt = Lage nur ungefähr)"}
 
 PAD = 60
 FS, FS_S, FS_NOTE = 26, 20, 15
@@ -117,7 +117,9 @@ def b64png(path):
 def svg_wrap(base_png, body, note1, note2):
     b64 = b64png(base_png)
     w, h = W0[0], W0[1]
-    style = ("width:auto;max-width:100%;max-height:520px;margin:10px auto;"
+    # v1.21: height:auto – sonst bleibt auf schmalen Bildschirmen die volle Attribut-Höhe stehen
+    # und über/unter der verkleinerten Karte entsteht Leerraum (Seitenverhältnis über viewBox)
+    style = ("width:auto;height:auto;max-width:100%;max-height:520px;margin:10px auto;"
              "display:block;border-radius:12px")
     return (
         "<svg class='zoomable' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' "

@@ -4,7 +4,8 @@
 
 **让 AI 按统一流程查资料、排行程，制作可在手机和电脑查看的旅行路书。**
 
-<sub>English: <a href="README.en.md">README.en.md</a> — what this is, what you get, and how to install it in any AI agent.</sub>
+<sub>English: <a href="README.en.md">README.en.md</a> — what this is, what you get, and how to install it in any AI agent.</sub><br>
+<sub>Deutsch: <a href="README.de.md">README.de.md</a> — deutsche Sprachvariante (<code>meta.lang = "de"</code>) mit Beispielreise.</sub>
 
 <p>
   <a href="https://github.com/awangwang123/jianhao-travel-planner/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/awangwang123/jianhao-travel-planner?style=flat-square"></a>

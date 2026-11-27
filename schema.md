@@ -58,6 +58,7 @@
 | tier | 枚举 | ✅ | `fast`/`standard`/`premium`（档位感知用） |
 | timezones | [{area,utc_offset,vs_home_hours}] | ✅ | 时差；`utc_offset` 格式 `+HH:MM`；`vs_home_hours` 数字（意冬令时=-7） |
 | fx | [{base,quote,rate,checked_at,source}] | ◆条件必填 | 汇率表；预算折算唯一依据。**全 CNY 册可整表省略（工具按 1:1 处理，v1.20 对齐——此前 ✅ 必填口径坑了国内册，M9 实测）**；含外币币种时必填，**目标币种缺汇率=校验 FAIL**（无法折算禁出预算）。**checked_at=实抓日期（YYYY-MM-DD，取自 prep_fetch 输出 fx 条目的 `fetched_at` 机器时戳的日期部分；时戳带本地时区后缀如 `+08:00`），禁手编日期**；`fetched_at`/`checked_at` 只证明"何时抓取"，**不改变核实状态**——是否已核准由 fact.status 等独立字段表达，机器时戳不得当核准依据（工具自动写入≠不可修改，防篡改不在本方案范围）；存量旧记录的手写日期保留原值，**禁回填伪造机器时戳**；**覆盖范围=汇率查询**，车次/门票/酒店等其他事实查询的时点记录尚未统一接入 |
+| lang | 枚举 | — | 界面与判定词语言：`zh`（缺省）/ `de`（v1.21 德语版：德语骨架+德语数据值，见 §5e 与 `README.de.md`） |
 | customize | {play_start} | — | 游玩开始锚点（V17，v1.2 R5 终版）：`play_start` 默认游玩开始线（`"09:30"`，09:30—10:00 开始游玩）。**起床不入册**：R4 的 `wake_earliest` 键作废（读到仅 WARN）；早餐/交通按需安排、可在此前，不校验 |
 | schema_version | string | ✅ | `"1.0"` |
 
@@ -276,6 +277,23 @@
 4. **A4 示意口径**：`solid:false` 空心虚线点=图内明示「示意」，与实现同规则
 
 **检查归属声明（routes 退役后）**：启用 map_spec 时建议 `clear_routes:true`（竖向流程图与真底图二选一，V15 空列表=ok）。此时路线正确性检查=①A2 挂点/引用机检 ②A1 时刻审计 ③**事件语义（时刻挂的地点/事件是否正确）仍须制作侧逐节点人工对照行程正文复核**——机检不覆盖语义，此边界如实声明，不宣称全自动
+
+- `tiles`（v1.21，map_spec 顶层或单图）：瓦片源 `amap`（缺省，高德，国内册）/ `osm`（OpenStreetMap 标准瓦片，境外册；须在 note 里标「© OpenStreetMap-Mitwirkende/contributors」）
+
+## 5e. 德语版 meta.lang = "de"（v1.21）
+
+数据值可写德语，读入时映射到内部枚举（磁盘文件不改）：
+
+| 字段 | 德语值 → 内部值 |
+|---|---|
+| expenses.tier | Hauptwahl→主选 · Alternative→备选 · Optional→可选 |
+| expenses.unit | pro Person→每人 · pro Zimmernacht→每间夜 · pro Nacht→每晚 · pro Mal→每次 · pro Tag→每天 · pauschal→每单 |
+| expenses.category | Flug · Visum · Unterkunft · Fernverkehr · Nahverkehr · Eintritt · Essen · Sonstiges |
+| expenses.pay_status / price_mode | offen · bezahlt / inkl. Steuern · netto + Steuer |
+| days[].meals 键 / meal_type | Frühstück · Mittagessen · Abendessen |
+| tickets.reservation | Pflicht · empfohlen · nicht nötig |
+
+slot 文案的餐段词用 Frühstück/Mittagessen/Abendessen（判定窗口 28 字）；成品闸判定词见 `tools/i18n.py` 的 `CHECK["de"]`（如 Schlechtwetter、Versteckte Kosten、Upgrade-Erlebnis、Foto-Spickzettel、Schon gewusst、📷 Standort:）。
 
 ## 5d. image_options 图像选项（v1.20：无图/仅地图/仅照片/全开四组合）
 

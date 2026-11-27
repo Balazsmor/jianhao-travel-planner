@@ -422,8 +422,14 @@ def check_price_display(data, v):
         if not pd or e is None:
             continue
         amt = e.get("amount", e.get("amount_min"))
-        m = re.search(r"[\d.]+", str(pd))
-        if m and amt is not None and abs(float(m.group(0)) - float(amt)) > 0.005:
+        if LANG == "de":
+            # deutsches Zahlenformat: 1.600 (Tausenderpunkt), 6,30 (Dezimalkomma); „ca. 50“ hat einen Punkt ohne Ziffer
+            m = re.search(r"\d[\d.]*(?:,\d+)?", str(pd))
+            num = m.group(0).replace(".", "").replace(",", ".") if m else None
+        else:
+            m = re.search(r"\d[\d.]*", str(pd))  # v1.21：须以数字开头（「.」单独命中曾 float('.') 崩溃）
+            num = m.group(0).rstrip(".") if m else None
+        if num and amt is not None and abs(float(num) - float(amt)) > 0.005:
             warn += 1
             print("[WARN] V13 ticket %s（%s）price_display=%s 与 expenses.amount=%s 不一致"
                   "（单源=expenses，门票表已按明细渲染）" % (t.get("id"), t.get("name"), pd, amt))

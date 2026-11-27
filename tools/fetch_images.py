@@ -33,12 +33,25 @@ import i18n  # noqa: E402  语言层：图注署名格式按 meta.lang（de: „
 MANIFEST = "manifest.json"
 
 
+def _open(url, timeout=30, tries=5):
+    """GET mit Rücksicht auf Wikimedia-Drosselung: bei HTTP 429/503 Retry-After (oder 8/16/24 s) abwarten."""
+    import urllib.error
+    for k in range(tries):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout).read()
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 503) and k < tries - 1:
+                wait = int(e.headers.get("Retry-After") or 0) or 8 * (k + 1)
+                print("… HTTP %d, warte %ds (Wikimedia-Drosselung)" % (e.code, min(wait, 60)), file=sys.stderr)
+                time.sleep(min(wait, 60))
+                continue
+            raise
+
+
 def _api(params):
     params = dict(params, format="json")
     url = API + "?" + urllib.parse.urlencode(params)
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read().decode("utf-8"))
+    return json.loads(_open(url).decode("utf-8"))
 
 
 def _strip_html(s):
@@ -86,7 +99,7 @@ def cmd_fetch(args):
     title = args.title if args.title.startswith("File:") else "File:" + args.title
     data = _api({"action": "query", "titles": title,
                  "prop": "imageinfo", "iiprop": "url|extmetadata|mime",
-                 "iiurlwidth": 1200})
+                 "iiurlwidth": getattr(args, "width", 1200) or 1200})
     pages = data.get("query", {}).get("pages", {})
     ii = None
     for p in pages.values():
@@ -98,9 +111,7 @@ def cmd_fetch(args):
         sys.exit(1)
     em = ii.get("extmetadata", {}) or {}
     thumb = ii.get("thumburl") or ii.get("url")
-    req = urllib.request.Request(thumb, headers=UA)
-    with urllib.request.urlopen(req, timeout=60) as r:
-        blob = r.read()
+    blob = _open(thumb, timeout=60)
     ext = ".jpg" if "jpeg" in ii.get("mime", "jpg") else ".png"
     fn = os.path.join(d, re.sub(r"[^A-Za-z0-9_.-]", "_", title[5:])[:60] + ext)
     open(fn, "wb").write(blob)
@@ -128,12 +139,17 @@ def cmd_manifest(args):
     d = os.path.abspath(os.path.dirname(args.out)) if os.path.dirname(args.out) else DEFAULT_DIR
     src = os.path.join(d, MANIFEST)
     items = json.load(io.open(src, encoding="utf-8")) if os.path.exists(src) else _load_manifest(DEFAULT_DIR)
-    lines = ["# 配图署名清单（Wikimedia Commons 实拍）", "",
-             "| 图 | 图注 | 作者 | 许可 |", "|---|---|---|---|"]
+    if getattr(args, "lang", "zh") == "de":
+        lines = ["# Bildnachweis (Wikimedia Commons)", "",
+                 "| Datei | Bildunterschrift | Fotograf/in | Lizenz |", "|---|---|---|---|"]
+    else:
+        lines = ["# 配图署名清单（Wikimedia Commons 实拍）", "",
+                 "| 图 | 图注 | 作者 | 许可 |", "|---|---|---|---|"]
     for x in items:
         lines.append("| %s | %s | %s | %s |" % (x.get("file", ""), x.get("note", ""),
                                                 x.get("artist", "?"), x.get("license", "?")))
-    out = args.out if args.out.endswith(".md") else os.path.join(d, "署名清单.md")
+    out = args.out if args.out.endswith(".md") else os.path.join(
+        d, "Bildnachweis.md" if getattr(args, "lang", "zh") == "de" else "署名清单.md")
     io.open(out, "w", encoding="utf-8").write("\n".join(lines) + "\n")
     print("manifest md written:", out, "(%d images)" % len(items))
 
@@ -226,9 +242,12 @@ def main():
     fp.add_argument("title")
     fp.add_argument("--note", default="")
     fp.add_argument("--out", default=str(DEFAULT_DIR))
+    fp.add_argument("--width", type=int, default=1200,
+                    help="Vorschaubreite in px (Standard 1200; 960 hält Offline-HTML fürs Handy schlank)")
     fp.set_defaults(fn=cmd_fetch)
     mp = sub.add_parser("manifest")
     mp.add_argument("--out", default="")
+    mp.add_argument("--lang", default="zh", choices=["zh", "de"], help="Sprache der Tabellenköpfe")
     mp.set_defaults(fn=cmd_manifest)
     ep = sub.add_parser("embed",
                         help="把已亲验图片回填 trip_data 的每日 photos_html（只动这一个字段）")

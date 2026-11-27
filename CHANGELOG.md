@@ -2,6 +2,15 @@
 
 本文件记录公用版（jianhao-travel-planner）的对外发布变更。更细的「每条规矩背后的翻车实录」见 `SKILL.md` 头部的版本演进区。
 
+## v1.21（开发版，2026-11-27）· Deutsche Sprachvariante
+
+- **德语版 / Deutsch**：`meta.lang = "de"` 切换整条工具链——德语骨架 `assets/roadbook_skeleton_de.html`（CSS 与中文骨架逐字同一份）、生成器界面文字、数据闸与成品闸判定词、导览图与配图署名全部德语化；德语数据值（`pro Person`/`Hauptwahl`/`Frühstück`…）在读入时映射到内部枚举，磁盘文件保持德语。中文路径取值与 v1.20 原文逐字相同。说明见 `README.de.md`，示例册 `trips/kirgistan-2027/`。
+  *Deutsch:* Mit `meta.lang = "de"` erzeugt das Werkzeug ein komplett deutsches Roadbook (Skelett, Texte, Prüfregeln, Karten, Bildnachweise); siehe `README.de.md`.
+- **骨架 1.21.0：补回手机顶部导航样式**——v1.20 候选二批（9889571）加入的 `.mtopnav` 样式在 1.20.0 合并（645c465）时从 CSS 资产丢失，菜单在所有视口裸露为页面顶部的一串文字（拉丁字母标签还会撑出横向滚动）。按 pin 四步流程原样补回并升版本、更新指纹。
+- **导览图境外瓦片源**：`map_spec.tiles = "osm"`（OpenStreetMap 标准瓦片，WGS84，128 色 PNG 量化）——高德瓦片在中国境外几乎无数据；SVG 加 `height:auto`，手机端不再上下留白。
+- **工具修复**：V13 价格比对遇「ca. 50」类文本 `float('.')` 崩溃；outline 速算人数写死 2 人、不折算外币、计入备选；fetch_images 遵循 Wikimedia User-Agent 规范并对 429 退避、可选 `--width`；checklist 视觉项无 Edge 时回退 Chromium。
+- **新增回归** `tools/test_lang_de.py`（已入 CI）。
+
 ## 公用版 v1.20（候选，未发布，2026-11-04）
 
 ### v1.20 增补三（2026-11-16，图像选项四组合与互动路书阅读）

@@ -5,3 +5,7 @@ __pycache__/
 .timer_state.json
 timer_records.jsonl
 *.bak-v*
+*.bak-embed-*
+trips/_maps_audit.txt
+trips/*/maps/
+trips/**/*.交付摘要.md

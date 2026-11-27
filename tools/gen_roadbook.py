@@ -273,16 +273,22 @@ def r_overview(data):
     ])
 
 
+def _num_de(x):
+    """1234.4 -> '1.234' ; 6.3 -> '6,30' (Kommastellen nur bei kleinen, nicht ganzen Beträgen)"""
+    if abs(x - round(x)) > 0.004 and abs(x) < 100:
+        return ("%.2f" % x).replace(".", ",")
+    return i18n.fmt_num(x, "de")
+
+
 def _money_de(x, cur):
     """1234.4, 'EUR' -> '1.234 €' ; 250, 'KGS' -> '250 KGS'"""
-    s = i18n.fmt_num(x, "de")
-    return s + (" €" if cur == "EUR" else " " + cur)
+    return _num_de(x) + (" €" if cur == "EUR" else " " + cur)
 
 
 def _range_de(lo, hi, cur):
-    if round(lo) == round(hi):
+    if abs(lo - hi) < 0.5:
         return _money_de(lo, cur)
-    return "%s–%s" % (i18n.fmt_num(lo, "de"), _money_de(hi, cur))
+    return "%s–%s" % (_num_de(lo), _money_de(hi, cur))
 
 
 def _r_cost_de(data):
@@ -321,7 +327,7 @@ def _r_cost_de(data):
         cat = e.get("category", "杂项")
         cat_lo[cat] = cat_lo.get(cat, 0) + lo_c
         cat_hi[cat] = cat_hi.get(cat, 0) + hi_c
-        base = _range_de(lo, hi, cur)
+        base = _range_de(lo, hi, cur)  # Originalbetrag in Originalwährung
         factors = []
         if qty != 1:
             factors.append("× %s" % (("%g" % qty).replace(".", ",")))
@@ -329,7 +335,7 @@ def _r_cost_de(data):
             factors.append("× %d %s" % (um, unit_word.get(e.get("unit"), "")))
         amt = base + ((" " + " ".join(factors)) if factors else "")
         if factors or cur != target:
-            amt += " ≈ " + _range_de(lo_c, hi_c, target)
+            amt += " ≈ " + _range_de(round(lo_c), round(hi_c), target)
         if e.get("verify_status") == "estimated":
             amt += " <span style='color:var(--ink3)'>(geschätzt)</span>"
         lines.append((e.get("label", "?"), amt, e.get("source", "")))
@@ -338,37 +344,44 @@ def _r_cost_de(data):
     trs = "".join("<tr><td>%s</td><td>%s</td><td style='font-size:.85rem'>%s</td></tr>" % r for r in lines)
     big = max(cat_lo, key=cat_lo.get) if cat_lo else None
     big_txt = ("%s · %s p. P." % (i18n.display("category", big, "de"),
-                                  _range_de(cat_lo[big] / n_pax, cat_hi[big] / n_pax, target))) if big else "—"
+                                  _range_de(round(cat_lo[big] / n_pax), round(cat_hi[big] / n_pax), target))) if big else "—"
     flights_lo, flights_hi = cat_lo.get("机票", 0), cat_hi.get("机票", 0)
     cards = [
         '  <div class="stat"><div class="n">%s</div><div class="l">%s</div></div>'
-        % (_range_de(total_lo, total_hi, target),
-           L["cost_total"] % ("", L["cost_per_one"] if n_pax == 1 else L["cost_per_n"] % n_pax)),
+        % (_range_de(round(total_lo), round(total_hi), target),
+           "Summe" + (L["cost_per_one"] if n_pax == 1 else L["cost_per_n"] % n_pax)),
         '  <div class="stat"><div class="n">%s</div><div class="l">%s</div></div>'
-        % (_range_de(total_lo / n_pax, total_hi / n_pax, target), L["cost_per"] % ""),
+        % (_range_de(round(total_lo / n_pax), round(total_hi / n_pax), target), "pro Person"),
     ]
     if flights_lo or flights_hi:
         cards.append('  <div class="stat"><div class="n">%s</div><div class="l">pro Person ohne Flüge</div></div>'
-                     % _range_de((total_lo - flights_lo) / n_pax, (total_hi - flights_hi) / n_pax, target))
+                     % _range_de(round((total_lo - flights_lo) / n_pax), round((total_hi - flights_hi) / n_pax), target))
     cards.append('  <div class="stat"><div class="n" style="font-size:1.05rem">%s</div><div class="l">%s</div></div>'
                  % (big_txt, L["cost_big"]))
     cat_rows = "".join(
         "<tr><td>%s</td><td>%s</td><td>%s</td></tr>"
-        % (i18n.display("category", c, "de"), _range_de(cat_lo[c], cat_hi[c], target),
-           _range_de(cat_lo[c] / n_pax, cat_hi[c] / n_pax, target))
+        % (i18n.display("category", c, "de"), _range_de(round(cat_lo[c]), round(cat_hi[c]), target),
+           _range_de(round(cat_lo[c] / n_pax), round(cat_hi[c] / n_pax), target))
         for c in sorted(cat_lo, key=lambda k: -cat_lo[k]))
     pend_html = ""
     if pend_items:
+        def _pend_amt(e):
+            if e.get("amount") is not None:
+                return _money_de(e["amount"], e.get("currency", ""))
+            if e.get("amount_min") is not None and e.get("amount_max") is not None:
+                return "ca. " + _range_de(e["amount_min"], e["amount_max"], e.get("currency", ""))
+            return "Betrag offen"
         pend_html = ('<div class="warn-line" style="margin-top:10px">%s<ul style="margin:6px 0 0 18px">%s</ul></div>'
-                     % (L["cost_pend"], "".join("<li>%s (%s %s)</li>" % (
-                         e.get("label", "?"), e.get("amount", e.get("amount_min", "?")), e.get("currency", ""))
-                         for e in pend_items)))
+                     % (L["cost_pend"], "".join("<li>%s (%s)</li>" % (e.get("label", "?"), _pend_amt(e))
+                                                for e in pend_items)))
     fx_txt = ""
     if fx:
-        fx_txt = " Umrechnung: " + "; ".join(
-            "1 %s = %s %s (%s, %s)" % (f["base"], ("%.4f" % f["rate"]).rstrip("0").replace(".", ","),
-                                       f["quote"], f.get("source", ""), f.get("checked_at", ""))
-            for f in fx if f.get("base") != f.get("quote")) + "."
+        def _inv(f):
+            v = 1.0 / f["rate"]
+            vs = ("%.2f" % v).replace(".", ",") if v < 10 else i18n.fmt_num(v, "de")
+            q = "€" if f["quote"] == "EUR" else f["quote"]
+            return "1 %s ≈ %s %s (%s)" % (q, vs, f["base"], f.get("source", ""))
+        fx_txt = "Umrechnung: " + "; ".join(_inv(f) for f in fx if f.get("base") != f.get("quote") and f.get("rate")) + "."
     return "\n".join([
         '<div class="eyebrow">%s</div>' % L["cost_eyebrow"],
         '<h2>%s</h2>' % L["cost_h2"],
@@ -584,7 +597,9 @@ def r_ticket(data):
         if e is not None and e.get("amount") is not None:
             cur = e.get("currency", "CNY")
             if LANG == "de":
-                rows[i][1] = _money_de(e["amount"], cur)
+                _u = {"每人": " p. P.", "每单": " pro Gruppe", "每次": " pro Fahrt", "每天": " pro Tag",
+                      "每间夜": " pro Zimmer und Nacht", "每晚": " pro Nacht"}.get(e.get("unit"), "")
+                rows[i][1] = _money_de(e["amount"], cur) + _u
             else:
                 rows[i][1] = ("%.0f 元" % e["amount"]) if cur == "CNY" else ("%.0f %s" % (e["amount"], cur))
         elif idx[ref].get("price_display"):
@@ -687,9 +702,14 @@ def r_overview_body(data):
         return None
     m = data["meta"]
     dw_s, dw_e = m["date_window"]["start"][5:], m["date_window"]["end"][5:]
+    if LANG == "de":   # 25.03.–02.04.
+        _s, _e = m["date_window"]["start"], m["date_window"]["end"]
+        dr_txt = "%s.%s.–%s.%s." % (_s[8:10], _s[5:7], _e[8:10], _e[5:7])
+    else:
+        dr_txt = "%s~%s" % (dw_s, dw_e)
     parts = ['<p class="eyebrow">%s</p>' % O["eyebrow"],
              '<h1 style="font-size:2rem;margin:.2em 0 .3em">%s</h1>' % O["h1"]]
-    parts.extend('<p class="lead">%s</p>' % ld.replace("{date_range}", "%s~%s" % (dw_s, dw_e))
+    parts.extend('<p class="lead">%s</p>' % ld.replace("{date_range}", dr_txt)
                  for ld in O["leads"])
     parts.append('<div class="warn-line">%s</div>' % O["warn_line"])
     wdays = "\n".join(
