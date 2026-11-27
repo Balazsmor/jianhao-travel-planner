@@ -286,11 +286,18 @@ def collect_problems(s, base, css_text, pin, expect_days=None, photo_on=True):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+")
-    ap.add_argument("--base", default=DEFAULT_BASE)
+    ap.add_argument("--base", default=None,
+                    help="基准骨架；缺省按成品语言自动选（<html lang=\"de\"> → assets/roadbook_skeleton_de.html）")
     ap.add_argument("--days", type=int, default=None, help="行程天数，默认按文件里的 day 区块数判断")
     ap.add_argument("--photo-off", action="store_true",
                     help="图像选项=无照片（schema §5d image_options.photo=false）：跳过每日配图数断言")
     a = ap.parse_args()
+    if a.base is None:
+        # v1.21 语言层：德语成品对照德语骨架（同一份 CSS/指纹，只有界面文字不同）
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import i18n
+        first = read(a.files[0]) if a.files else ""
+        a.base = i18n.skeleton_path(i18n.detect_html_lang(first))
 
     # pin / CSS 资产 / 骨架内联 style 三处先对齐，对不齐直接失败，不再往下校验成品
     pin, css_text, base = verify_skeleton_assets(a.base)

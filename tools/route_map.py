@@ -27,6 +27,13 @@ sys.path.insert(0, os.path.join(PKG, "assets"))   # 包内 basemap_tool（相对
 sys.path.insert(0, HERE)                          # fact.resolve_slot_t（正文同一闸门）
 from basemap_tool import lonlat_to_tile_px, stitch   # noqa: E402
 from fact import resolve_slot_t                      # noqa: E402
+import i18n                                          # noqa: E402  语言层（图内「示意」字样/图下说明）
+
+# 图内文字按册语言（main() 设定）：SCHEM=空心点后缀；LIST_NOTE=图下列表尾注
+SCHEM = "（示意）"
+LIST_NOTE = "（「约」=按行程正文时长推算的估计抵达；空心点=片区示意，精确位待确认）"
+_TXT_DE = {"SCHEM": " (ungefähr)",
+           "LIST_NOTE": "(„ca.“ = aus den Dauern im Tagesplan geschätzt; hohler Punkt = Lage nur ungefähr)"}
 
 PAD = 60
 FS, FS_S, FS_NOTE = 26, 20, 15
@@ -204,11 +211,11 @@ def auto_layout(points, pos, W, H):
     order = sorted(range(len(points)),
                    key=lambda i: (0 if (("anchor" in points[i]) or ("dx" in points[i])
                                         or ("dy" in points[i])) else 1,
-                                  -est_w(points[i]["label"] + ("" if points[i].get("solid", True) else "（示意）"))))
+                                  -est_w(points[i]["label"] + ("" if points[i].get("solid", True) else SCHEM))))
     for idx in order:
         p = points[idx]
         x, y = pos[p["key"]]
-        label = p["label"] + ("" if p.get("solid", True) else "（示意）")
+        label = p["label"] + ("" if p.get("solid", True) else SCHEM)
         w = est_w(label)
         if ("anchor" in p) or ("dx" in p) or ("dy" in p):
             a = p.get("anchor", "start")
@@ -236,7 +243,7 @@ def auto_layout(points, pos, W, H):
             continue
         placed = [q for q in placed if q is not r_i]
         x, y = pos[ent[0]["key"]]
-        label = ent[0]["label"] + ("" if ent[0].get("solid", True) else "（示意）")
+        label = ent[0]["label"] + ("" if ent[0].get("solid", True) else SCHEM)
         pick = place_one(x, y, est_w(label))
         if pick is not None and not any(not (pick[3][2] < q[0] or pick[3][0] > q[2]
                                              or pick[3][3] < q[1] or pick[3][1] > q[3])
@@ -247,7 +254,7 @@ def auto_layout(points, pos, W, H):
 
 
 def dot(x, y, place, solid=True, anchor="start", dx=14, dy=-12):
-    label = place if solid else place + "（示意）"
+    label = place if solid else place + SCHEM
     est_w = int(FS * sum(0.55 if ord(c) < 0x2E80 else 1.0 for c in label))
     tx = x + dx - (est_w / 2 if anchor == "middle" else (est_w if anchor == "end" else 0))
     ty = y + dy
@@ -288,8 +295,7 @@ def list_html(rows):
     h = ["<div style='font-size:14px;line-height:1.85;margin-top:8px'>"]
     for r in rows:
         h.append("<b>%s</b> — %s<br/>" % (esc(r.get("place", "")), esc(r.get("ev_text", ""))))
-    h.append("<span style='color:#5a5246'>（「约」=按行程正文时长推算的估计抵达；"
-             "空心点=片区示意，精确位待确认）</span></div>")
+    h.append("<span style='color:#5a5246'>%s</span></div>" % LIST_NOTE)
     return "".join(h)
 
 def esc(s):
@@ -297,12 +303,14 @@ def esc(s):
 
 # ── 主流程 ────────────────────────────────────────────────────
 def main():
-    global _SLOTS, _TR
+    global _SLOTS, _TR, SCHEM, LIST_NOTE
     if len(sys.argv) < 2:
         print(__doc__)
         sys.exit(2)
     data_path = os.path.abspath(sys.argv[1])
     d = json.load(io.open(data_path, encoding="utf-8"))
+    if i18n.lang_of(d) == "de":
+        SCHEM, LIST_NOTE = _TXT_DE["SCHEM"], _TXT_DE["LIST_NOTE"]
     # v1.20 图像选项（schema §5d）：map:false=配置声明关闭，显式跳过（非静默）；
     # 数据闸 V27 已拦「声明关图却带 map_spec.maps」矛盾——走到这里还带 maps 即入口兜底拦。
     if not (d.get("image_options") or {}).get("map", True):
@@ -345,7 +353,8 @@ def main():
     for name, mp in (spec.get("maps") or {}).items():
         bbox, z = mp["bbox"], int(mp["z"])
         print("[%s] stitch..." % name)
-        meta = stitch(tuple(bbox), z, os.path.join(maps_dir, mp["base"]))
+        meta = stitch(tuple(bbox), z, os.path.join(maps_dir, mp["base"]),
+                      provider=mp.get("tiles") or spec.get("tiles") or "amap")
         W0[0], W0[1] = meta["w"], meta["h"]
         P = lambda ll: node_px(ll[0], ll[1], z, tuple(bbox))
         pos = {p["key"]: P(p["lonlat"]) for p in mp["points"]}
@@ -358,7 +367,7 @@ def main():
         _layout = auto_layout(mp["points"], pos, meta["w"], meta["h"])
         _frames = []
         for p, _a, _dx, _dy in _layout:
-            label = p["label"] + ("" if p.get("solid", True) else "（示意）")
+            label = p["label"] + ("" if p.get("solid", True) else SCHEM)
             _w = int(FS * sum(0.55 if ord(c) < 0x2E80 else 1.0 for c in label))
             _tx = x0 = pos[p["key"]][0] + _dx - (_w / 2 if _a == "middle" else (_w if _a == "end" else 0))
             _ty = pos[p["key"]][1] + _dy
@@ -379,7 +388,7 @@ def main():
             # 远位标签归属（设计口径：读者不猜就知道标签对应哪个点——文字没重叠不代表知道指哪个点）：
             # 间隙 >30px 为远位；直线引线不被其他标签遮挡时画引线；被遮挡时升编号模式
             #（点圈角标+标签编号前缀，对号不跟线——M10 overview 驻点引线穿秋水宽条带案）。
-            label = p["label"] + ("" if p.get("solid", True) else "（示意）")
+            label = p["label"] + ("" if p.get("solid", True) else SCHEM)
             _w = int(FS * sum(0.55 if ord(c) < 0x2E80 else 1.0 for c in label))
             _tx = x + _dx - (_w / 2 if _a == "middle" else (_w if _a == "end" else 0))
             _ty = y + _dy

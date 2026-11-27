@@ -24,9 +24,12 @@ import urllib.parse
 import urllib.request
 
 API = "https://commons.wikimedia.org/w/api.php"
-UA = {"User-Agent": "travel-roadbook-maker/1.0 (educational use)"}
+# Wikimedia-User-Agent-Richtlinie: Name/Version + Kontakt (Projekt-URL) + Bibliothek — generische UAs werden gedrosselt (HTTP 429)
+UA = {"User-Agent": "jianhao-travel-planner/1.21 (https://github.com/awangwang123/jianhao-travel-planner; roadbook photos) python-urllib"}
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_DIR = os.path.join(HERE, "..", "images")
+sys.path.insert(0, HERE)
+import i18n  # noqa: E402  语言层：图注署名格式按 meta.lang（de: „Foto: …“）
 MANIFEST = "manifest.json"
 
 
@@ -188,9 +191,11 @@ def cmd_embed(args):
             lic = meta.get("license") or it.get("license") or ""
             ext = "jpeg" if fn.lower().endswith((".jpg", ".jpeg")) else "png"
             b64 = base64.b64encode(open(fn, "rb").read()).decode("ascii")
-            figs.append('<figure><img src="data:image/%s;base64,%s" alt="%s" width="%d" height="%d">'
-                        '<figcaption>%s · 图：%s / Wikimedia Commons · %s</figcaption></figure>'
-                        % (ext, b64, cap, w, h, cap, artist, lic))
+            cap_tpl = ('<figcaption>%s · Foto: %s / Wikimedia Commons · %s</figcaption></figure>'
+                       if i18n.lang_of(d) == "de" else
+                       '<figcaption>%s · 图：%s / Wikimedia Commons · %s</figcaption></figure>')
+            figs.append(('<figure><img src="data:image/%s;base64,%s" alt="%s" width="%d" height="%d">'
+                         + cap_tpl) % (ext, b64, cap, w, h, cap, artist, lic))
         per_day[n] = "\n".join(figs)
     bak = data_p + ".bak-embed-" + time.strftime("%Y%m%d_%H%M%S")
     shutil.copy2(data_p, bak)

@@ -28,3 +28,4 @@ jobs:
           python tools/test_abroad.py
           python tools/test_abroad_semantics.py
           python tools/test_synth_regression.py
+          python tools/test_lang_de.py

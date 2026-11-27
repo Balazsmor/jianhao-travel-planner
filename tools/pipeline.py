@@ -21,6 +21,8 @@ if hasattr(sys.stdout, "buffer"):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
+sys.path.insert(0, HERE)
+import i18n  # noqa: E402  语言层：按 meta.lang 选基准骨架（zh/de 同 CSS 同指纹）
 
 
 def run(step, cmd, must_fail_keywords=(), delete_on_fail=None):
@@ -45,6 +47,10 @@ def gate_check():
     解包没走正门（Windows 自带解压/unzip）会损坏 assets 中文文件名 → 到渲染环节才 FileNotFoundError
     白烧一轮。开跑即拦并指回 setup_pack.py 正门。"""
     base = os.path.join(HERE, "..", "assets", "路书_基准骨架.html")
+    for _lg in i18n.SUPPORTED:
+        if _lg != i18n.DEFAULT_LANG and not os.path.exists(i18n.skeleton_path(_lg)):
+            print("⛔ Basisskelett fehlt: %s（Sprache %s）" % (os.path.basename(i18n.skeleton_path(_lg)), _lg))
+            sys.exit(1)
     if not os.path.exists(base):
         print("⛔ 基准骨架缺失: assets/路书_基准骨架.html")
         print("   常见原因 = 解包没用正门（Windows 自带解压/unzip 损坏中文文件名）。")
@@ -155,8 +161,9 @@ def main():
         routes_info, d4 = run("④ 旧路线注入(兼容)", [PY, os.path.join(HERE, "apply_routes.py"), data, out_html])
         steps.append(("路线注入", d4))
         applied = "applied" in routes_info
-        base = os.path.join(HERE, "..", "assets", "路书_基准骨架.html")
-        _io2 = _j.load(open(data, encoding="utf-8")).get("image_options") or {}
+        _d2 = _j.load(open(data, encoding="utf-8"))
+        base = i18n.skeleton_path(i18n.lang_of(_d2))
+        _io2 = _d2.get("image_options") or {}
         _cargs = [PY, os.path.join(HERE, "consistency.py"), out_html, "--base", base]
         if not _io2.get("photo", True):
             _cargs.append("--photo-off")
@@ -219,8 +226,9 @@ def cmd_outline(args):
     """v1.19: 简表前置检查点——30 秒出时刻轴+费用速算+预警，过了再配图扩写"""
     import re
     import json as _json
-    data = _json.load(io.open(args.data, encoding="utf-8"))
+    data = i18n.normalize(_json.load(io.open(args.data, encoding="utf-8")))
     warns = []
+    _pax = max(1, (data["meta"].get("pax") or {}).get("adults", 0) + (data["meta"].get("pax") or {}).get("children", 0))
     print("========== 行程简表 ==========")
     for day in data["days"]:
         print("D%s %s %s · %s" % (day["day"], day.get("date", ""), day.get("weekday", ""), day.get("theme", "")))
@@ -244,8 +252,10 @@ def cmd_outline(args):
     for e in data.get("expenses", []):
         if (e.get("billing") or {}).get("optional"):
             continue
+        if e.get("tier") and e.get("tier") != "主选":   # 备选/可选不进主线合计（与 validate budget_calc 同口径）
+            continue
         unit = e.get("unit", "")
-        mult = 2 if unit == "每人" else (e.get("scope", {}).get("rooms", 1) if unit == "每间夜" else 1)
+        mult = (_pax if unit == "每人" else (e.get("scope", {}).get("rooms", 1) if unit == "每间夜" else 1)) * e.get("qty", 1)
         a = e.get("amount")
         mn, mx = e.get("amount_min"), e.get("amount_max")
         if a is not None:
@@ -255,9 +265,16 @@ def cmd_outline(args):
         else:
             warns.append("费用 %s(%s) 无金额字段" % (e.get("id"), e.get("label", "")[:12]))
             continue
-        lo += l
-        hi += hh
-    print("合计: %.0f ~ %.0f CNY（2 人）｜人均 %.0f ~ %.0f" % (lo, hi, lo / 2, hi / 2))
+        _fx = {(f.get("base"), f.get("quote")): f.get("rate") for f in (data["meta"].get("fx") or [])}
+        _q = ((data["meta"].get("fx") or [{}])[0]).get("quote", "CNY")
+        _r = 1.0 if e.get("currency", _q) == _q else _fx.get((e.get("currency"), _q))
+        if _r is None:
+            warns.append("费用 %s 币种 %s 无汇率（meta.fx）" % (e.get("id"), e.get("currency")))
+            continue
+        lo += l * _r
+        hi += hh * _r
+    _q = ((data["meta"].get("fx") or [{}])[0]).get("quote", "CNY")
+    print("合计: %.0f ~ %.0f %s（%d 人）｜人均 %.0f ~ %.0f" % (lo, hi, _q, _pax, lo / _pax, hi / _pax))
     n_meal = {}
     for e in data.get("expenses", []):
         if e.get("category") == "餐饮" and not (e.get("billing") or {}).get("optional"):

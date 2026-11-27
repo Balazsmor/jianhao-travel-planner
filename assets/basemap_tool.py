@@ -6,15 +6,26 @@ sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 # 瓦片磁盘缓存（v3.74）：默认 ~/.amap_tile_cache 跨册复用，环境变量 BASEMAP_TILE_CACHE 可改
 TILE_CACHE = os.environ.get("BASEMAP_TILE_CACHE") or os.path.join(os.path.expanduser("~"), ".amap_tile_cache")
 
-def fetch_tile(tx, ty, z):
+# 瓦片源（v1.21）：amap=高德（国内册默认，GCJ-02；境外数据稀疏）；osm=OpenStreetMap 标准瓦片（WGS84，
+# 境外册用——使用条款：标明「© OpenStreetMap-Mitwirkende」、带可识别 User-Agent、少量请求+本地缓存，禁批量预取）
+PROVIDERS = {
+    "amap": {"dir": "style8", "ua": "Mozilla/5.0",
+             "url": "https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}"},
+    "osm": {"dir": "osm", "ua": "jianhao-travel-planner/1.21 (roadbook maps; low volume, cached)",
+            "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"},
+}
+
+
+def fetch_tile(tx, ty, z, provider="amap"):
     """单瓦片获取：先查缓存（命中=零网络零睡眠），未命中下载并回写。返回 (data|None, hit)"""
-    cp = os.path.join(TILE_CACHE, "style8", "z%d" % z, "%d_%d.png" % (tx, ty))
+    pv = PROVIDERS.get(provider, PROVIDERS["amap"])
+    cp = os.path.join(TILE_CACHE, pv["dir"], "z%d" % z, "%d_%d.png" % (tx, ty))
     if os.path.exists(cp):
         return open(cp, "rb").read(), True
-    url = f"https://webrd0{1 + (tx + ty) % 4}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={tx}&y={ty}&z={z}"
+    url = pv["url"].format(s=1 + (tx + ty) % 4, x=tx, y=ty, z=z)
     for attempt in range(3):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": pv["ua"]})
             data = urllib.request.urlopen(req, timeout=15).read()
             os.makedirs(os.path.dirname(cp), exist_ok=True)
             open(cp, "wb").write(data)
@@ -33,7 +44,7 @@ def lonlat_to_tile_px(lon, lat, z):
     y = (1.0 - math.log(math.tan(lat_rad) + 1 / math.cos(lat_rad)) / math.pi) / 2.0 * n
     return x, y
 
-def stitch(bbox, z, out_path, pad_px=60):
+def stitch(bbox, z, out_path, pad_px=60, provider="amap"):
     """bbox=(lon_min, lat_min, lon_max, lat_max)，拼接瓦片裁剪到 bbox 外扩 pad_px"""
     lon_min, lat_min, lon_max, lat_max = bbox
     x0, y1 = lonlat_to_tile_px(lon_min, lat_min, z)   # 左下
@@ -48,7 +59,7 @@ def stitch(bbox, z, out_path, pad_px=60):
     hits = 0
     for tx in range(tx0, tx1 + 1):
         for ty in range(ty0, ty1 + 1):
-            data, hit = fetch_tile(tx, ty, z)
+            data, hit = fetch_tile(tx, ty, z, provider)
             canvas[ty - ty0][tx - tx0] = data
             if data:
                 done += 1
@@ -71,7 +82,11 @@ def stitch(bbox, z, out_path, pad_px=60):
                 img.paste(Image.open(io.BytesIO(tile)).convert("RGB"), (j * 256, i * 256))
     crop = img.crop((int(x0 - tx0 * 256), int(y0 - ty0 * 256),
                      int(x0 - tx0 * 256) + int(x1 - x0), int(y0 - ty0 * 256) + int(y1 - y0)))
-    crop.save(out_path)
+    if provider == "osm":
+        # OSM 瓦片色板少：量化到 128 色 PNG，体积约降 60%（仍是 PNG——成品闸「真底图」认 data:image/png）
+        crop.convert("P", palette=Image.ADAPTIVE, colors=128).save(out_path, optimize=True)
+    else:
+        crop.save(out_path)
     print(f"  ✅ {out_path}（{crop.size[0]}x{crop.size[1]}）")
     # 返回映射函数：bbox 原点（裁剪后左上角对应的经纬度）——裁剪起点全局像素=x0/y0 本身
     origin_lon = x0 / (2 ** z * 256) * 360.0 - 180.0

@@ -14,6 +14,9 @@ from datetime import date, datetime, time, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pricing import expense_mult  # 计费口径唯一正本（Codex 五轮复核）
+import i18n  # 语言层：meta.lang=de 时德语数据值归一 + V25 餐段词按语言取
+
+LANG = i18n.DEFAULT_LANG  # main() 读数据后设定
 
 if hasattr(sys.stdout, "buffer"):
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
@@ -483,11 +486,13 @@ def check_meal_coverage(data, v):
     报错带 day 号，修=补餐行数据（ref 绑 meals 表）而非拿字面词凑闸。
     判定窗口与 checklist 2b 口径一致（剥标签后前 18 字），两闸不打架：V25 查覆盖、checklist 查重复。"""
     n_days, lack_days = 0, []
+    CT = i18n.check_terms(LANG)
+    win = CT["meal_window"]
     for dy in data.get("days", []):
         n_days += 1
-        joined = " ".join(re.sub(r"<[^>]+>", "", str(s.get("text") or ""))[:18]
+        joined = " ".join(re.sub(r"<[^>]+>", "", str(s.get("text") or ""))[:win]
                           for s in dy.get("slots", []))
-        lack = [x for x in ("早餐", "午餐", "晚餐") if x not in joined]
+        lack = [x for x in CT["meals"] if x not in joined]
         if lack:
             lack_days.append((dy.get("day"), "、".join(lack)))
     if lack_days:
@@ -1396,6 +1401,17 @@ def main():
         print("")
         print("RESULT: FAIL(1)")
         sys.exit(1)
+
+    # 语言层（meta.lang=de）：德语数据值（pro Person / Hauptwahl / Frühstück …）归一到内部枚举后再校验；
+    # 磁盘上的文件不改。zh 册原样（normalize 对 zh 直接返回原对象）。
+    global LANG
+    _raw_lang = (data.get("meta") or {}).get("lang") if isinstance(data, dict) else None
+    if _raw_lang and _raw_lang not in i18n.SUPPORTED:
+        v.fail("V06", "meta.lang", "%r 不支持（可用: %s）" % (_raw_lang, "/".join(i18n.SUPPORTED)))
+    LANG = i18n.lang_of(data)
+    data = i18n.normalize(data)
+    if LANG != i18n.DEFAULT_LANG:
+        v.ok("V06", "Sprache meta.lang=%s: deutsche Datenwerte werden auf interne Enums abgebildet" % LANG)
 
     # V01 顶层必备键
     missing = [k for k in TOP_REQUIRED if k not in data]

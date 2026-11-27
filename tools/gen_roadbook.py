@@ -14,6 +14,11 @@ from pricing import expense_mult  # 计费口径唯一正本（Codex 五轮复�
 from fact import fact_display, resolve_slot_t, fill_slot_text  # 事实展示派生唯一正本（R6 fact 接通；R8 引用派生；R9 文案占位符）
 from consistency import (  # 骨架 pin / CSS 资产 / 版式闸，与 pipeline 用的是同一套
     verify_skeleton_assets, collect_problems, css_of, fingerprint_text)
+import i18n  # 语言层（meta.lang：zh 默认 / de 德语版）——界面文字、骨架路径、德语数据值归一
+
+# 当前册的语言与界面文字（main() 读数据后设定；zh 取值与 v1.20 原文逐字相同）
+LANG = i18n.DEFAULT_LANG
+L = i18n.ui(LANG)
 
 if hasattr(sys.stdout, "buffer"):
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
@@ -29,8 +34,14 @@ SKELETON = os.path.join(ROOT, "assets", "路书_基准骨架.html")  # 发布包
 
 
 def load():
-    pin, css_text, h = verify_skeleton_assets(SKELETON)
+    global LANG, L, SKELETON
     d = json.load(io.open(DATA, encoding="utf-8"))
+    LANG = i18n.lang_of(d)
+    L = i18n.ui(LANG)
+    if LANG != i18n.DEFAULT_LANG:
+        SKELETON = i18n.skeleton_path(LANG)   # 同一份 CSS（同指纹），只换界面文字
+    d = i18n.normalize(d)                     # 德语数据值（pro Person/Hauptwahl/Frühstück…）→ 内部枚举
+    pin, css_text, h = verify_skeleton_assets(SKELETON)
     return d, h, pin, css_text
 
 
@@ -47,22 +58,22 @@ def slot(t, body, ref=None, sid=None):
 
 
 def day_head(no, date, city, theme):
-    return ('<div class="day-head"><span class="day-idx">DAY %d · %s</span>'
-            '<h3>%s · %s</h3><span class="today-badge">· 今天</span></div>'
-            % (no, esc(date), esc(city), esc(theme)))
+    return ('<div class="day-head"><span class="day-idx">' + L["day_idx"] + '</span>'
+            '<h3>%s · %s</h3><span class="today-badge">' + L["today_badge"] + '</span></div>') \
+        % (no, esc(date), esc(city), esc(theme))
 
 
 def cam_row(c):
     return ('<div style="font-size:.78rem;color:var(--ink3);margin-top:6px">'
-            "📷 位置：%s｜时段：%s｜拍法：%s</div>"
-            % (esc(c.get("spot")), esc(c.get("time")), esc(c.get("how"))))
+            + L["cam_row"] + "</div>") % (esc(c.get("spot")), esc(c.get("time")), esc(c.get("how")))
 
 
 def noterow(ic, label, text):
     if not text:
         return ""
     return ('<div class="note-row"><span class="ic">%s</span>'
-            "<span><b>%s：</b>%s</span></div>" % (ic, esc(label), esc(text)))
+            "<span><b>%s" + L["colon"].rstrip() + "</b>" + (" " if L["colon"].endswith(" ") else "")
+            + "%s</span></div>") % (ic, esc(label), esc(text))
 
 
 def replace_section(html, sec_id, new_content):
@@ -96,7 +107,7 @@ def _fill_tr(text, I, where):
         v = I.get(tid)
         for part in (fpath.split(".") if fpath else []):
             v = v.get(part) if isinstance(v, dict) else None
-        out = out.replace("{tr:%s}" % key, str(v) if v not in (None, "") else "【待核实】")
+        out = out.replace("{tr:%s}" % key, str(v) if v not in (None, "") else L["pending_mark"])
     return out
 
 
@@ -125,10 +136,10 @@ def r_day_brief(brief, slots, I):
             return esc(str(t))
         if cell.get("add"):
             mm = int(m.group(1)) * 60 + int(m.group(2)) + int(cell["add"])
-            return "约 %02d:%02d" % (mm // 60, mm % 60)
+            return L["about"] % (mm // 60, mm % 60)
         return "%02d:%02d" % (int(m.group(1)), int(m.group(2)))
 
-    head = brief.get("head") or ["段", "时间窗", "方式与时长", "边界与余量"]
+    head = brief.get("head") or list(L["brief_head"])
     widths = brief.get("widths") or ["16%", "21%", "29%", "34%"]
     trs, mrows, prev_grp = [], [], None
     for i, r in enumerate(brief.get("rows") or []):
@@ -175,11 +186,11 @@ def r_day(d, I):
     parts = []
     label = d.get("label") or d.get("date", "")
     h3 = d.get("h3") or ("%s · %s" % (d.get("city", ""), d.get("theme", "")))
-    parts.append('<div class="day-head"><span class="day-idx">DAY %d · %s</span>'
-                 '<h3>%s</h3><span class="today-badge">· 今天</span></div>'
+    parts.append(('<div class="day-head"><span class="day-idx">' + L["day_idx"] + '</span>'
+                  '<h3>%s</h3><span class="today-badge">' + L["today_badge"] + '</span></div>')
                  % (d["day"], esc(label), esc(h3)))
     if d.get("brief"):
-        parts.append(noterow("🧭", "今日速览", d["brief"]))
+        parts.append(noterow("🧭", L["brief_label"], d["brief"]))
     if d.get("day_brief"):
         parts.append(r_day_brief(d["day_brief"], d.get("slots") or [], I))
     if d.get("svg_html"):
@@ -227,11 +238,13 @@ def r_day(d, I):
         if not c.get("slot_ref"):
             parts.append(cam_row(c))
     if d.get("planb"):
-        parts.append('<div class="note-row" style="background:var(--warn-soft)">'
-                     '<span class="ic">🛟</span><span><b>当日 Plan B：</b>%s</span></div>'
+        _pb = L["planb_label"]
+        parts.append(('<div class="note-row" style="background:var(--warn-soft)">'
+                      '<span class="ic">🛟</span><span><b>' + _pb.rstrip() + '</b>'
+                      + (" " if _pb.endswith(" ") else "") + '%s</span></div>')
                      % esc(d["planb"]))
     if d.get("knowhow"):
-        parts.append(noterow("💡", "你知道吗", d["knowhow"]))
+        parts.append(noterow("💡", L["knowhow_label"], d["knowhow"]))
     return "\n".join(p for p in parts if p)
 
 
@@ -244,7 +257,7 @@ def r_overview(data):
         m["date_window"]["start"] + "~" + m["date_window"]["end"],
         "%d 成人" % m["pax"]["adults"] if not m["pax"].get("children") else "%d 大 %d 小" % (
             m["pax"]["adults"], m["pax"]["children"]),
-        {"fast": "快速档", "standard": "标准档", "premium": "精装档"}.get(m.get("tier"), m.get("tier"))))
+        L["overview_tier"].get(m.get("tier"), m.get("tier"))))
     lead2 = ("时差 %s（%s）｜%s" % (
         m["timezones"][0]["utc_offset"], m["timezones"][0]["area"],
         ("汇率 %s→%s %.3f（%s 查）" % (fx[0]["base"], fx[0]["quote"], fx[0]["rate"], fx[0]["checked_at"]))
@@ -260,9 +273,129 @@ def r_overview(data):
     ])
 
 
+def _money_de(x, cur):
+    """1234.4, 'EUR' -> '1.234 €' ; 250, 'KGS' -> '250 KGS'"""
+    s = i18n.fmt_num(x, "de")
+    return s + (" €" if cur == "EUR" else " " + cur)
+
+
+def _range_de(lo, hi, cur):
+    if round(lo) == round(hi):
+        return _money_de(lo, cur)
+    return "%s–%s" % (i18n.fmt_num(lo, "de"), _money_de(hi, cur))
+
+
+def _r_cost_de(data):
+    """Deutsche Budget-Ansicht: gleiche Rechenregeln wie r_cost/budget_calc (expense_mult, fx, Hauptwahl,
+    pending nicht in der Summe), zusätzlich: Beträge mit Währung + Umrechnung je Zeile, Summe je Kategorie,
+    pro Person ohne Flüge (Vor-Ort-Kosten)."""
+    m = data["meta"]
+    fx = m.get("fx") or []
+    target = fx[0].get("quote") if fx else "CNY"
+    rates = {(f.get("base"), f.get("quote")): f.get("rate") for f in fx}
+    pax_all = m["pax"]["adults"] + m["pax"].get("children", 0)
+    total_lo = total_hi = 0.0
+    lines, pend_items = [], []
+    cat_lo, cat_hi = {}, {}
+    unit_word = {"每人": "Pers.", "每间夜": "Zimmer", "每晚": "Zimmer"}
+    for e in data.get("expenses") or []:
+        if e.get("tier") != "主选" or (e.get("inclusion") or {}).get("included_in"):
+            continue
+        if e.get("verify_status") == "pending":
+            pend_items.append(e)
+            continue
+        cur = e["currency"]
+        rate = 1.0 if cur == target else rates.get((cur, target))
+        lo = e.get("amount", e.get("amount_min"))
+        hi = e.get("amount", e.get("amount_max"))
+        if lo is None or rate is None:
+            continue
+        qty = e.get("qty", 1)
+        um = expense_mult(e, pax_all)
+        mult = qty * um
+        if e.get("price_mode") == "净价+税":
+            mult *= 1 + (e.get("tax_rate") or 0)
+        lo_c, hi_c = lo * mult * rate, hi * mult * rate
+        total_lo += lo_c
+        total_hi += hi_c
+        cat = e.get("category", "杂项")
+        cat_lo[cat] = cat_lo.get(cat, 0) + lo_c
+        cat_hi[cat] = cat_hi.get(cat, 0) + hi_c
+        base = _range_de(lo, hi, cur)
+        factors = []
+        if qty != 1:
+            factors.append("× %s" % (("%g" % qty).replace(".", ",")))
+        if um != 1:
+            factors.append("× %d %s" % (um, unit_word.get(e.get("unit"), "")))
+        amt = base + ((" " + " ".join(factors)) if factors else "")
+        if factors or cur != target:
+            amt += " ≈ " + _range_de(lo_c, hi_c, target)
+        if e.get("verify_status") == "estimated":
+            amt += " <span style='color:var(--ink3)'>(geschätzt)</span>"
+        lines.append((e.get("label", "?"), amt, e.get("source", "")))
+    n_pax = max(pax_all, 1)
+    th = L["cost_th"] % ("€" if target == "EUR" else target)
+    trs = "".join("<tr><td>%s</td><td>%s</td><td style='font-size:.85rem'>%s</td></tr>" % r for r in lines)
+    big = max(cat_lo, key=cat_lo.get) if cat_lo else None
+    big_txt = ("%s · %s p. P." % (i18n.display("category", big, "de"),
+                                  _range_de(cat_lo[big] / n_pax, cat_hi[big] / n_pax, target))) if big else "—"
+    flights_lo, flights_hi = cat_lo.get("机票", 0), cat_hi.get("机票", 0)
+    cards = [
+        '  <div class="stat"><div class="n">%s</div><div class="l">%s</div></div>'
+        % (_range_de(total_lo, total_hi, target),
+           L["cost_total"] % ("", L["cost_per_one"] if n_pax == 1 else L["cost_per_n"] % n_pax)),
+        '  <div class="stat"><div class="n">%s</div><div class="l">%s</div></div>'
+        % (_range_de(total_lo / n_pax, total_hi / n_pax, target), L["cost_per"] % ""),
+    ]
+    if flights_lo or flights_hi:
+        cards.append('  <div class="stat"><div class="n">%s</div><div class="l">pro Person ohne Flüge</div></div>'
+                     % _range_de((total_lo - flights_lo) / n_pax, (total_hi - flights_hi) / n_pax, target))
+    cards.append('  <div class="stat"><div class="n" style="font-size:1.05rem">%s</div><div class="l">%s</div></div>'
+                 % (big_txt, L["cost_big"]))
+    cat_rows = "".join(
+        "<tr><td>%s</td><td>%s</td><td>%s</td></tr>"
+        % (i18n.display("category", c, "de"), _range_de(cat_lo[c], cat_hi[c], target),
+           _range_de(cat_lo[c] / n_pax, cat_hi[c] / n_pax, target))
+        for c in sorted(cat_lo, key=lambda k: -cat_lo[k]))
+    pend_html = ""
+    if pend_items:
+        pend_html = ('<div class="warn-line" style="margin-top:10px">%s<ul style="margin:6px 0 0 18px">%s</ul></div>'
+                     % (L["cost_pend"], "".join("<li>%s (%s %s)</li>" % (
+                         e.get("label", "?"), e.get("amount", e.get("amount_min", "?")), e.get("currency", ""))
+                         for e in pend_items)))
+    fx_txt = ""
+    if fx:
+        fx_txt = " Umrechnung: " + "; ".join(
+            "1 %s = %s %s (%s, %s)" % (f["base"], ("%.4f" % f["rate"]).rstrip("0").replace(".", ","),
+                                       f["quote"], f.get("source", ""), f.get("checked_at", ""))
+            for f in fx if f.get("base") != f.get("quote")) + "."
+    return "\n".join([
+        '<div class="eyebrow">%s</div>' % L["cost_eyebrow"],
+        '<h2>%s</h2>' % L["cost_h2"],
+        '<p class="lead">%s</p>' % (L["cost_lead"] % "") + (('<p style="font-size:.86rem;color:var(--ink2)">%s</p>' % fx_txt.strip()) if fx_txt else ""),
+        '<div class="stats" style="display:flex;flex-wrap:wrap;gap:8px">',
+        "\n".join(cards),
+        "</div>",
+        pend_html,
+        '<p style="font-weight:700;margin:14px 0 4px">%s</p>' % L["cost_cat_title"],
+        '<div style="overflow-x:auto"><table class="tb">'
+        '<colgroup><col style="width:40%%"><col style="width:32%%"><col style="width:28%%"></colgroup>'
+        '%s%s</table></div>' % (L["cost_cat_th"] % ("€" if target == "EUR" else target), cat_rows),
+        '<p style="font-weight:700;margin:14px 0 4px">Alle Posten</p>',
+        '<div style="overflow-x:auto"><table class="tb">'
+        '<colgroup><col style="width:30%%"><col style="width:30%%"><col style="width:40%%"></colgroup>'
+        '%s%s</table></div>' % (th, trs),
+        '<p style="font-size:.86rem;color:var(--ink2);margin-top:12px">%s</p>'
+        % (L["cost_opt"] % (data["meta"].get("optional_note", L["cost_opt_none"]),
+                            data["meta"].get("budget_tail_note", ""))),
+    ])
+
+
 def r_cost(data):
     """v0.4/M4 新册预算=程序按费用明细账细算（回填册走基线原版直渲，本函数不接）
     形态对齐家族基准（宏村/意册）：人话标题+口径 lead+三卡+明细表+尾注（含隐藏成本行）"""
+    if LANG == "de":
+        return _r_cost_de(data)
     m = data["meta"]
     # v1.20 七批（Codex 复核 11-06）：fx 缺省=CNY 1:1（与 validate budget_calc 同一口径），
     # 外币缺汇率仍 FAIL——校验/预算/页面三处统一
@@ -450,7 +583,10 @@ def r_ticket(data):
         e = exp_by_ref.get(ref)
         if e is not None and e.get("amount") is not None:
             cur = e.get("currency", "CNY")
-            rows[i][1] = ("%.0f 元" % e["amount"]) if cur == "CNY" else ("%.0f %s" % (e["amount"], cur))
+            if LANG == "de":
+                rows[i][1] = _money_de(e["amount"], cur)
+            else:
+                rows[i][1] = ("%.0f 元" % e["amount"]) if cur == "CNY" else ("%.0f %s" % (e["amount"], cur))
         elif idx[ref].get("price_display"):
             rows[i][1] = idx[ref]["price_display"]  # 兼容回退：expenses 无对应明细时用旧字段
             legacy += 1
@@ -458,7 +594,7 @@ def r_ticket(data):
         if idx[ref].get("text"):
             rows[i][2] = idx[ref]["text"]
         else:
-            rows[i][2] = "【未核实】跨日/预约规则以官方小程序为准"
+            rows[i][2] = L["ticket_fallback"]
     if legacy:
         print("⚠ ticket 表 %d 行价格来自 price_display 旧字段（expenses 无对应明细）——"
               "应补明细账实现单源" % legacy)
@@ -536,7 +672,7 @@ def r_drive(data):
                 m1, m2 = _hhmm_min(dep), _hhmm_min(arr)
                 if m1 is not None and m2 is not None:
                     dur = (m2 - m1) if m2 >= m1 else (m2 - m1 + 24 * 60)
-                    cell += "（%dh%02dm）" % (dur // 60, dur % 60)
+                    cell += L["dur"] % (dur // 60, dur % 60)
                 row[2] = cell
         tb["rows"] = rows
     return _r_head_table_tail(D)
@@ -661,12 +797,37 @@ SOS_BODY = """
 
 def section_placeholder(label, key):
     """结构化字段和 blocks 都没有时的显式占位。空注释不算写过这一板块。"""
-    text = (
-        "本板块（%s）还没有可渲染的内容。生成器按三步取值：先看 %s_structured，"
-        "再看 blocks.%s 里的现成 HTML，两处都空才落到这段占位。"
-        "请补上结构化字段，或在 blocks 里给出这一板块的正文；不要留空注释交差。"
-        % (label, key, key))
+    text = L["placeholder"] % (label, key, key)
     return '<p class="eyebrow">%s</p>\n<p class="lead">%s</p>' % (label, text)
+
+
+def _fill_meta_de(h, data, need_days):
+    """Platzhalter des deutschen Skeletts (assets/roadbook_skeleton_de.html) füllen.
+    Gleiche Logik wie der zh-Block in main(); Datumsformat 25.03.–02.04.2027."""
+    m = data["meta"]
+    dest = m["destination"].split(" (")[0].split("（")[0]
+    s, e = m["date_window"]["start"], m["date_window"]["end"]
+    dw = "%s.%s.–%s.%s.%s" % (s[8:10], s[5:7], e[8:10], e[5:7], e[:4])
+    pax = m["pax"]["adults"] + m["pax"].get("children", 0)
+    days_txt = L["days_label"] % (need_days, max(0, need_days - 1))
+    rep = [
+        ('<div class="logo">【Zielort】<span>.</span></div>', '<div class="logo">%s<span>.</span></div>' % esc(dest)),
+        ('<div class="logo-sub">【N Tage N Nächte】 · 【Personen】</div>',
+         '<div class="logo-sub">%s</div>' % (L["logo_sub"] % (days_txt, pax))),
+        ("<title>【Zielort】 Roadbook · Basisskelett</title>", "<title>%s</title>" % esc(m["title"])),
+        ("<h2>【Zielort】 Roadbook · 【Reisethema】</h2>", "<h2>%s</h2>" % (L["footer_h2"] % (esc(dest), esc(m["title"])))),
+        ("【Je Bild angeben, ob Ortsfoto oder Symbolbild (Symbolbilder mit „(Symbolbild)“ kennzeichnen)】",
+         m.get("photo_credit", L["photo_credit"])),
+        ("【Hinweis zu den Karten: Maßstab, Quelle, Genauigkeit】", m.get("route_credit", L["route_credit"])),
+        ("【Bildquelle】", m.get("photo_credit_source", L["photo_credit_source"])),
+        ("Ab 【Abflugort】 · 【Zeitraum】 · 【Personen】", L["from_dates_pax"] % (esc(m["home_city"]), dw, pax)),
+        ("Ab 【Abflugort】 · 【Zeitraum】", L["from_dates"] % (esc(m["home_city"]), dw)),
+        ("【Prüfdatum】", m.get("checked_at_label", "")),
+        ("【Personen】", L["pax"] % pax),
+    ]
+    for a, b in rep:
+        h = h.replace(a, b)
+    return h
 
 
 def main():
@@ -708,14 +869,18 @@ def main():
             h = re.sub(r'\s*<a href="#day%d">[^<]*</a>' % i, "", h, count=1)
     # 导航：补 day6-N 链接+全部天链接文案按数据主题重写
     nav5 = re.search(r'<a href="#day5">[^<]*</a>', h)
+    nav_len = 12 if LANG == i18n.DEFAULT_LANG else 26   # 德语主题词更长（拉丁字母窄）
     if nav5 and need_days > 5:
         adds = "\n".join(
-            '      <a href="#day%d">第 %d 天 · %s</a>' % (i, i, esc(data["days"][i - 1].get("nav_label") or data["days"][i - 1]["theme"])[:12])
+            ('      <a href="#day%d">' % i) + (L["nav_day"] % i)
+            + ('%s</a>' % esc(data["days"][i - 1].get("nav_label") or data["days"][i - 1]["theme"])[:nav_len])
             for i in range(6, need_days + 1))
         h = h.replace(nav5.group(0), nav5.group(0) + "\n" + adds, 1)
     for i in range(1, min(need_days, 5) + 1):
-        pat = re.compile(r'(<a href="#day%d">第 %d 天 · )[^<]*(</a>)' % (i, i))
-        h = pat.sub(lambda mm: mm.group(1) + esc(data["days"][i - 1].get("nav_label") or data["days"][i - 1]["theme"])[:12] + mm.group(2), h, count=1)
+        pat = re.compile(r'(<a href="#day%d">' % i + re.escape(L["nav_day"] % i) + r')[^<]*(</a>)')
+        h = pat.sub(lambda mm: mm.group(1) + esc(data["days"][i - 1].get("nav_label") or data["days"][i - 1]["theme"])[:nav_len] + mm.group(2), h, count=1)
+    if LANG == "de":
+        h = _fill_meta_de(h, data, need_days)
     # logo / logo-sub / title / 占位符与填稿指引清理
     h = h.replace('<div class="logo">【目的地】<span>.</span></div>',
                   '<div class="logo">%s<span>.</span></div>' % esc(m["destination"].split("（")[0]), 1)
@@ -784,14 +949,15 @@ def main():
     cost_html = B.get("cost") or r_cost(data)
     h = replace_section(h, "cost", cost_html)
     # 结构化 → blocks.get → 显式占位。eat 以前缺数据就留空注释；sos 等缺键会 KeyError。
-    h = replace_section(h, "sos", take(r_sos(data), "sos", "应急"))
-    h = replace_section(h, "boost", take(r_boost(data), "boost", "备选"))
-    h = replace_section(h, "gift", take(r_gift(data), "gift", "特产"))
-    h = replace_section(h, "drive", take(r_drive(data), "drive", "路程"))
-    h = replace_section(h, "stay", take(r_stay(data), "stay", "住宿"))
-    h = replace_section(h, "ticket", take(r_ticket(data), "ticket", "门票"))
-    h = replace_section(h, "tips", take(r_tips(data), "tips", "提示"))
-    h = replace_section(h, "eat", take(r_eat(data), "eat", "美食"))
+    SL = L["sec_labels"]
+    h = replace_section(h, "sos", take(r_sos(data), "sos", SL["sos"]))
+    h = replace_section(h, "boost", take(r_boost(data), "boost", SL["boost"]))
+    h = replace_section(h, "gift", take(r_gift(data), "gift", SL["gift"]))
+    h = replace_section(h, "drive", take(r_drive(data), "drive", SL["drive"]))
+    h = replace_section(h, "stay", take(r_stay(data), "stay", SL["stay"]))
+    h = replace_section(h, "ticket", take(r_ticket(data), "ticket", SL["ticket"]))
+    h = replace_section(h, "tips", take(r_tips(data), "tips", SL["tips"]))
+    h = replace_section(h, "eat", take(r_eat(data), "eat", SL["eat"]))
     # 底部尾部 + 附加样式（背景色等 build 阶段覆盖）
     if B.get("page_tail"):
         tail_pat = re.compile(r'</section>\s*(<footer.*?</body>)', re.S)

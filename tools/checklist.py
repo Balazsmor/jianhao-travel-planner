@@ -67,6 +67,10 @@ if not os.path.exists(PATH):
 
 t = open(PATH, encoding="utf-8").read()
 results = []
+# 语言层（v1.21 德语版）：成品 <html lang="de"> → 判定词按语言取（i18n.CHECK），zh 取值与 v1.20 原文逐字相同
+import i18n
+LANG = i18n.detect_html_lang(t)
+CT = i18n.check_terms(LANG)
 
 def add(ok, name, detail=""):
     mark = {True: "PASS", False: "FAIL", None: "WARN"}.get(ok if ok is not None else None, "PASS")
@@ -133,7 +137,7 @@ bad_meals = []
 for d in days:
     m = re.search(r'<section id="' + d + r'".*?</section>', t, re.S)
     txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(0)))
-    lack = [x for x in ("早餐", "午餐", "晚餐") if x not in txt]
+    lack = [x for x in CT["meals"] if x not in txt]
     if lack:
         bad_meals.append(f"{d}缺{'+'.join(lack)}")
 if bad_meals:
@@ -163,8 +167,8 @@ for d in days:
         if tm:
             times.append(int(tm.group(1)) * 60 + int(tm.group(2)) + (1440 if tm.group(3) else 0))
         body_txt = re.sub(r"<[^>]+>", " ", chunk)
-        head = re.sub(r"\s+", " ", body_txt)[:18]  # v1.16 同步作者版 v1.10：窗口 40→18 字——餐段特征=紧跟时刻；40 字窗口把顺带提及（如「明后两天早餐时间」）误判成第二顿早餐（实战回归实证）。收紧代价：餐词靠后的合法餐行可能漏判（漏判比误伤温和）
-        for kw in ("早餐", "午餐", "晚餐"):
+        head = re.sub(r"\s+", " ", body_txt)[:CT["meal_window"]]  # v1.16 同步作者版 v1.10：窗口 40→18 字——餐段特征=紧跟时刻；40 字窗口把顺带提及（如「明后两天早餐时间」）误判成第二顿早餐（实战回归实证）。收紧代价：餐词靠后的合法餐行可能漏判（漏判比误伤温和）
+        for kw in CT["meals"]:
             if kw in head:
                 meal_seq.append(kw)
                 break
@@ -271,7 +275,7 @@ else:
 # 可见文本层，剥离只会减误报不会漏真报。
 t_visible = re.sub(r'data:image/[a-zA-Z]+;base64,[A-Za-z0-9+/=]+', '', t)
 ph_hits = {}
-for ph in ["__CITY__", "【目的地】", "TODO", "Lorem"]:
+for ph in CT["placeholders"]:
     n = t_visible.count(ph)
     if n:
         ph_hits[ph] = n
@@ -399,36 +403,36 @@ def _sec_txt(sid):
 # v1.12（v128 改造，M9C R6 实证）：住宿落脚点判定从品牌枚举词表改为业态后缀——品牌词表永远追不全
 # （长沙「雅致/欢致」不在表内被误判缺店名，内容真有=检查器病被误当内容缺失，制作侧被迫补「连锁」凑闸
 # =诱导改文案）。真实店名几乎必然带业态后缀，后缀判定不诱导补词；泛词误报由人工复核兜底（7g 定位）。
-stay_words = ["酒店", "饭店", "宾馆", "民宿", "客栈", "青旅", "公寓", "度假村", "山庄", "旅馆", "招待所", "搜「", "连锁"]
+stay_words = CT["stay_words"]
 checks_7g = []
 st = _sec_txt("stay")
 if st is not None:
     has_brand = any(w in st for w in stay_words)
-    has_price = ("元" in st or "¥" in st)
+    has_price = any(w in st for w in CT["stay_price"])
     if not (has_brand and has_price):
         checks_7g.append(("住宿无具体落脚点", "缺店名（含业态后缀如「XX酒店/民宿」）或搜索关键词或价格区间——只给片区=老毛病（v3.45 必答①店名）"))
 et = _sec_txt("eat")
 if et is not None:
-    if "升级体验" not in et:
+    if CT["upgrade"] not in et:
         checks_7g.append(("美食缺升级体验子表", "v3.55 必答：丰俭由人+体现细节（1-3 家，四项标准 ≥3 才收，无合格如实写无）"))
     # v3.57 自用版脱敏制后，成稿不再带博主名——信源痕迹查 md 事实源，此处降为 WARN 提醒
-    if not any(w in et for w in ["探店实锤", "单搜记录", "博主"]):
+    if not any(w in et for w in CT["food_source"]):
         results.append(("WARN", "美食信源", "成稿无信源痕迹=脱敏正常；人工确认 md 事实源有单搜记录"))
         print("🟡 [WARN] 美食信源 | 成稿无信源痕迹=脱敏正常；人工确认 md 事实源有单搜记录")
 tt = _sec_txt("tips")
-if tt is not None and "雨天" not in tt:
+if tt is not None and CT["rain"] not in tt:
     checks_7g.append(("提示无雨天方案", "v3.29⑥：「雨天方案」是正选之一不是备用"))
 ct = _sec_txt("cost")
-if ct is not None and "隐藏成本" not in ct:
+if ct is not None and CT["hidden_cost"] not in ct:
     checks_7g.append(("预算缺隐藏成本行", "核心铁律 7：过路/停车/服务费/小费必须留行"))
 so = _sec_txt("sos")
-if so is not None and not any(w in so for w in ["医院", "120", "急诊", "医疗"]):
+if so is not None and not any(w in so for w in CT["medical"]):
     checks_7g.append(("应急无医疗落点", "sos 必须有医院/急诊/120 兜底"))
 ov = _sec_txt("overview")
 if ov is not None:
-    if not any(w in ov for w in ["℃", "°C"]):
+    if not any(w in ov for w in CT["temp"]):
         checks_7g.append(("总览无天气格", "天气定节奏铁律：℃ 数据必须显性"))
-    if not any(w in ov for w in ["必办", "提前办", "出发前"]):
+    if not any(w in ov for w in CT["must_do"]):
         checks_7g.append(("总览无⚠️必办清单", "出发前动作必须显性（倒计时口径）"))
 if checks_7g:
     addf("必答抽查", "；".join(f"{n}（{d.split('——')[0]}）" for n, d in checks_7g) + " —— 对照 v3.43-45 必答清单逐块修")
@@ -438,34 +442,32 @@ else:
 # ---------- v1.6 形态检查组（2026-10-12 桂林册夜四连打回反哺） ----------
 mor = []
 # ① eyebrow 措辞白名单（v3.57 正本集 ∪ 老成品历史口径——新口径优先，老口径放行老成品）
-EB_WHITELIST = {"总览", "路程", "备选 · 想多玩这样加", "门票 · 预约", "真实场景 · 提前知道", "住宿", "预算", "应急",
-                "照着吃就行", "回来带点啥", "特产 · 带一份回家", "提示", "总览 · 行程速览", "路程 · 交通串联",
-                "每段开多久", "进门花多少", "心里有数", "可选 · 更从容", "温馨提示"}
+EB_WHITELIST = CT["eyebrows"]
 for eb in re.findall(r'class="eyebrow">([^<]*)<', t):
     eb = eb.strip()
     if eb and eb not in EB_WHITELIST:
         mor.append((f"eyebrow 自创「{eb[:20]}」", "v3.57 正本=武汉式主题词·补充语（正本集见 checklist 源码 EB_WHITELIST），自创措辞=执行偏差"))
 # ② 冷知识卡逐日（v3.58 固定件：实战定规「以后的路书都要保留」）
 day_secs = re.findall(r'<section id="day\d+">.*?</section>', t, re.S)
-no_kn = [i + 1 for i, d in enumerate(day_secs) if "你知道吗" not in d]
+no_kn = [i + 1 for i, d in enumerate(day_secs) if CT["knowhow"] not in d]
 if day_secs and no_kn:
     mor.append((f"冷知识卡缺 {no_kn}", "v3.58 固定件：每日「💡你知道吗：」一条（放 Plan B 后），真·冷知识禁编造"))
 # ③ 机位三条全覆盖（v3.59：位置+时段+拍法）
-no_jw = [i + 1 for i, d in enumerate(day_secs) if "📷 位置：" not in d]
+no_jw = [i + 1 for i, d in enumerate(day_secs) if CT["cam"] not in d]
 if day_secs and no_jw:
     mor.append((f"机位信息缺 {no_jw}", "v3.59 机位标准：每日至少 1 处「📷 位置：…｜时段：…｜拍法：…」三条全灰字"))
 # ④ 参数速查卡（v3.59③：机位日汇总废止后并入 tips）
-if tt is not None and "拍摄参数速查卡" not in tt:
+if tt is not None and CT["photo_card"] not in tt:
     mor.append(("tips 缺拍摄参数速查卡", "v3.59③：特殊场景参数（夜景/日落/一人行自拍分 iPhone 安卓）归 tips 速查卡"))
 # ⑤ nav 日链接格式（v3.27 导航族：第 N 天 · 主题）
-bad_nav = [h for h in re.findall(r'<a href="#day\d+"[^>]*>([^<]*)</a>', t) if not re.match(r"第 \d+ 天 · ", h.strip())]
+bad_nav = [h for h in re.findall(r'<a href="#day\d+"[^>]*>([^<]*)</a>', t) if not re.match(CT["nav_day_re"], h.strip())]
 if bad_nav:
     mor.append((f"nav 格式违规 {len(bad_nav)} 处", f"v3.27 导航族=「第 N 天 · 主题」两字短名式；实测样本: {bad_nav[:2]}（D1 代号=偷懒替换骨架占位符案）"))
 # ⑥ eat 表头备选列（每餐 2 家，09-25 打回「只给 1 家=偏少」）
-if et is not None and "备选" not in et:
+if et is not None and CT["alt"] not in et:
     mor.append(("美食表无备选列", "每餐主推+备选 ≥2 家（09-25 打回单店案）"))
 # ⑦ figcaption（示意）双写
-if re.search(r"（示意）[^<]*（示意）", t):
+if re.search(re.escape(CT["schematic"]) + r"[^<]*" + re.escape(CT["schematic"]), t):
     mor.append(("figcaption「（示意）」双写", "嵌入脚本 mark+cap 双带示意标记案——渲染出「（示意）xxx（示意）」"))
 # ⑧ 尾部占位（移动端工具条遮挡，镇江 9/10 老坑）
 if VISUAL and "tailpad" not in t:
@@ -499,7 +501,12 @@ if VISUAL:
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
-            browser = p.chromium.launch(channel="msedge", headless=True)
+            try:
+                browser = p.chromium.launch(channel="msedge", headless=True)
+            except Exception:
+                _exe = os.environ.get("CHROMIUM_PATH")
+                browser = (p.chromium.launch(executable_path=_exe, headless=True) if _exe
+                           else p.chromium.launch(headless=True))
             url = "file:///" + os.path.abspath(PATH).replace("\\", "/")
             for w, h, tag in [(1280, 900, "桌面1280"), (768, 1024, "平板768"), (390, 844, "手机390"), (320, 568, "小屏320")]:
                 pg = browser.new_page(viewport={"width": w, "height": h})
@@ -561,6 +568,10 @@ n_warn = sum(1 for m, _, _ in results if m == "WARN")
 n_skip = sum(1 for m, _, _ in results if m == "SKIP")
 print("\n" + "=" * 46)
 print(f"结果: {len(results)} 项 | FAIL {n_fail} | WARN {n_warn} | SKIP {n_skip}")
+if LANG == "de":
+    print(f"Ergebnis (deutsches Roadbook): {len(results)} Prüfungen | FAIL {n_fail} | WARN {n_warn} | SKIP {n_skip}"
+          + (" — nicht abnahmefähig, erst FAIL beheben" if n_fail else
+             (" — SKIP-Prüfungen bei Übergabe nennen" if n_skip else " — alles grün")))
 if n_fail:
     print("🔴 有 FAIL —— 不许交稿，修复后重跑。")
     # ---------- 修复指引（v1.9a，Gemini 方案增量②：局部修补替代推倒重来——每 FAIL 项给「修哪」提示） ----------
