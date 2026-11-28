@@ -7,6 +7,7 @@
 | Datei | Inhalt |
 |---|---|
 | `Kirgistan_2027_Roadbook.html` | **das Roadbook** – eine Datei, offline auf Handy und Laptop lesbar (ca. 10 MB wegen Fotos und Karten) |
+| `Kirgistan_2027_Roadbook.pdf` | dasselbe als PDF (A4, 42 Seiten): Deckblatt mit anklickbarem Inhaltsverzeichnis, Lesezeichen je Tag, Seitenzahlen; Stand 28.11.2026 – nach Änderungen neu erzeugen (im Browser „Drucken“ → „Als PDF sichern“) |
 | `trip_data.json` | einzige Datenquelle; das HTML wird daraus erzeugt (Fotos und Karten sind eingebettet) |
 | `photo_plan.json` | welches Foto an welchem Tag steht |
 | `images/` | Fotos von Wikimedia Commons; `manifest.json` und `Bildnachweis.md` mit Fotograf und Lizenz |

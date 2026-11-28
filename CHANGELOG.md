@@ -2,6 +2,11 @@
 
 本文件记录公用版（jianhao-travel-planner）的对外发布变更。更细的「每条规矩背后的翻车实录」见 `SKILL.md` 头部的版本演进区。
 
+## v1.22.1（开发版，2026-11-28）· Drucken/PDF
+
+- **骨架 1.22.1：打印空白修复**——入场动效的 `html.js section .card/.tip/.wday/.sos{opacity:0}` 特异度高于 `@media print` 里的复原规则，打印（含「打印」按钮、另存 PDF）时未滚动到的区块整块空白：应急卡、贴士、天气卡、准备卡都可能丢失。复原规则加 `!important`；小块（应急卡、贴士、天气卡、图片、时段、表格行）不再跨页切开。
+  *Deutsch:* Beim Drucken bzw. „Als PDF sichern“ blieben Notfall-Karten, Tipps und Wetterkarten leer, wenn man sie vorher nicht angescrollt hatte – behoben.
+
 ## v1.22（开发版，2026-11-27）· iPhone-Darstellung
 
 - **骨架 1.22.0：手机端修补（iPhone 实测反馈）**——① `.pp` 照片行图注原先无样式、按正文字号显示，改为与 `.photos` 相同的小号灰字；② 顶栏「当前章节」取侧栏导航文字：不再显示内部 id（空的 `#intel`）、不再把 eyebrow 与 h3 无空格粘连、回到首个区块之上时清空；③ iOS Safari 点正文空白处不向 document 派发 click，另听 touchstart 收起菜单；④ 无 JS 环境（如 iOS 文件预览）隐藏依赖脚本的顶栏与工具条，侧栏目录照常可用；⑤ iOS 横屏不自动放大字号。

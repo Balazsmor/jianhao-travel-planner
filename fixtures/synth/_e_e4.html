@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="zh-CN" data-skeleton-version="1.22.0">
-<!-- skeleton-version: 1.22.0 -->
+<html lang="zh-CN" data-skeleton-version="1.22.1">
+<!-- skeleton-version: 1.22.1 -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -208,7 +208,10 @@ html.js section.in .card,html.js section.in .day,html.js section.in .tip,html.js
   .wrap{max-width:100%;padding:0}
   section{padding:20px 0;page-break-inside:avoid}
   .day{page-break-inside:avoid}
-  .card,.day,.tip,.wday,.sos{opacity:1;transform:none}
+  /* v1.22.1：入场动效的 html.js 隐藏规则特异度更高，打印时未滚到的区块（应急卡、贴士、天气卡、准备卡）
+     整块空白——必须 !important；小块不跨页切开（大块 .card/.day 不加，免得整页留白） */
+  .card,.day,.tip,.wday,.sos{opacity:1!important;transform:none!important}
+  .sos,.tip,.wday,figure,.slot,.tb tr{break-inside:avoid}
   .check li.done .ct{text-decoration:none;color:var(--ink)}
 }
 
